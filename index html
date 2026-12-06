@@ -1,1 +1,1691 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Pancasila Kelas IV — Sesuai Kisi-Kisi PSAS</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (ceria untuk judul SD) & Nunito (mudah dibaca) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        sans: ['Nunito', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: linear-gradient(180deg, #FFFBEB 0%, #FEF3C7 45%, #E0F2FE 100%);
+            font-family: 'Nunito', sans-serif;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        /* Efek tombol timbul ramah anak */
+        .btn-kid {
+            transition: transform 0.14s ease, box-shadow 0.14s ease;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.14);
+        }
+        .btn-kid:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.14);
+        }
+        /* Animasi masuk lembut */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.3s ease-out forwards;
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSlow 3s ease-in-out infinite;
+        }
+        /* Animasi tombol speaker saat sedang membacakan materi (Teknik 5) */
+        @keyframes pulseRing {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); }
+            50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+        }
+        .tts-speaking {
+            background-color: #FEF3C7 !important;
+            color: #B45309 !important;
+            border-color: #F59E0B !important;
+            animation: pulseRing 1.3s ease-in-out infinite;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+        /* Gaya cetak khusus Sertifikat PSAS */
+        @media print {
+            body * { visibility: hidden; }
+            #certificateCard, #certificateCard * { visibility: visible; }
+            #certificateCard {
+                position: fixed;
+                inset: 0;
+                margin: auto;
+                width: 100%;
+                max-width: 720px;
+                box-shadow: none !important;
+            }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Kanvas Konfeti Perayaan -->
+    <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
+    <!-- Elemen HTML5 Audio Cadangan untuk TTS (Teknik 1 & 3) -->
+    <audio id="ttsAudioPlayer" preload="none" referrerpolicy="no-referrer" class="hidden"></audio>
+
+    <!-- ================= HEADER & NAVIGASI ================= -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b-4 border-amber-300 shadow-sm">
+        <div class="max-w-5xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+            <!-- Brand -->
+            <button type="button" onclick="switchTab('beranda')" class="flex items-center gap-2.5 text-left group">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-orange-400 to-rose-500 flex items-center justify-center text-white text-xl sm:text-2xl shadow group-hover:scale-105 transition">
+                    🦅
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-base sm:text-lg leading-tight text-orange-700">Petualangan Pancasila</h1>
+                    <p class="text-[11px] sm:text-xs font-bold text-slate-500">Kelas IV SD • Kisi-Kisi PSAS (30 Indikator)</p>
+                </div>
+            </button>
+
+            <!-- Status Bintang & Tombol Efek Suara -->
+            <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1.5 bg-amber-100 border-2 border-amber-300 px-3 py-1 rounded-full">
+                    <span class="text-base sm:text-lg">⭐</span>
+                    <span id="starCount" class="font-display font-bold text-amber-800 text-sm sm:text-base">0</span>
+                </div>
+                <button type="button" id="soundToggleBtn" onclick="toggleSoundFx()" title="Aktifkan/Matikan Efek Suara" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 flex items-center justify-center text-base transition">
+                    🔔
+                </button>
+            </div>
+        </div>
+
+        <!-- Bar Navigasi Tab (Responsif & mudah disentuh di HP) -->
+        <nav class="max-w-5xl mx-auto px-3 sm:px-5 pb-2.5 flex gap-2 overflow-x-auto no-scrollbar">
+            <button type="button" data-tab="beranda" onclick="switchTab('beranda')" class="nav-btn shrink-0 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold border-2 transition">
+                🏠 Beranda
+            </button>
+            <button type="button" data-tab="bab1" onclick="switchTab('bab1')" class="nav-btn shrink-0 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold border-2 transition">
+                🪪 Bab 1: Identitas
+            </button>
+            <button type="button" data-tab="bab2" onclick="switchTab('bab2')" class="nav-btn shrink-0 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold border-2 transition">
+                👘 Bab 2: Suku
+            </button>
+            <button type="button" data-tab="bab3" onclick="switchTab('bab3')" class="nav-btn shrink-0 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold border-2 transition">
+                🤝 Bab 3: Budaya & Toleransi
+            </button>
+            <button type="button" data-tab="psas" onclick="switchTab('psas')" class="nav-btn shrink-0 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold border-2 transition">
+                📝 Tryout PSAS (30 Soal)
+            </button>
+        </nav>
+    </header>
+
+    <!-- ================= KONTEN UTAMA ================= -->
+    <main class="max-w-5xl w-full mx-auto px-3 sm:px-5 py-5 flex-1">
+
+        <!-- ==================== TAB 0: BERANDA ==================== -->
+        <section id="tab-beranda" class="tab-section space-y-5 animate-fade-up">
+            <!-- Hero Banner -->
+            <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-lg border-4 border-amber-300 flex flex-col md:flex-row items-center gap-5 relative overflow-hidden">
+                <div class="w-28 h-28 sm:w-36 sm:h-36 shrink-0 rounded-3xl bg-gradient-to-br from-amber-100 to-orange-200 border-4 border-orange-300 flex flex-col items-center justify-center animate-float shadow-inner p-2">
+                    <img
+                        src="IMG/maskot_sipanca.png"
+                        alt="Maskot Si Panca"
+                        onerror="this.onerror=null; this.src='https://placehold.co/180x180/FFEDD5/C2410C?text=Si+Panca';"
+                        class="w-16 h-16 sm:w-24 sm:h-24 object-cover rounded-2xl border-2 border-white shadow-sm"
+                    >
+                    <span class="text-[11px] font-extrabold text-orange-800 bg-white/90 px-2.5 py-0.5 rounded-full mt-1">Si Panca</span>
+                </div>
+                <div class="text-center md:text-left space-y-2.5 flex-1">
+                    <span class="inline-block bg-orange-100 text-orange-800 text-xs font-extrabold px-3 py-1 rounded-full">
+                        ✨ Kurikulum Merdeka • Semester I (2026/2027)
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-display font-bold text-slate-800 leading-tight">
+                        Halo, Sahabat Pancasila Kelas IV!
+                    </h2>
+                    <p class="text-sm sm:text-base text-slate-600 font-semibold leading-relaxed">
+                        Ayo belajar <strong>Perbedaan Identitas Diri</strong>, <strong>Keberagaman Suku & Budaya Kota Cirebon–Nusantara</strong>, dan <strong>Sikap Toleransi</strong>, lalu taklukkan <strong>30 Soal Latihan PSAS</strong> sesuai kisi-kisi!
+                    </p>
+                    <div class="flex flex-wrap justify-center md:justify-start gap-2.5 pt-1">
+                        <button type="button" onclick="switchTab('bab1')" class="btn-kid bg-gradient-to-r from-orange-500 to-amber-500 text-white font-display font-bold px-5 py-3 rounded-2xl text-sm sm:text-base">
+                            🚀 Mulai Belajar Bab 1
+                        </button>
+                        <button type="button" onclick="switchTab('psas')" class="btn-kid bg-blue-600 hover:bg-blue-700 text-white font-display font-bold px-5 py-3 rounded-2xl text-sm sm:text-base">
+                            🏆 Langsung Tryout 30 Soal
+                        </button>
+                        <button type="button" onclick="toggleTTS(this, 'Halo sahabat Pancasila kelas empat! Ayo pelajari tiga ruang lingkup materi utama beserta budaya kebanggaan Kota Cirebon dan Nusantara, lalu taklukkan tiga puluh soal latihan PSAS!')" data-label="🔊 Dengar Sambutan" class="btn-kid bg-sky-100 hover:bg-sky-200 text-sky-800 border-2 border-sky-300 font-display font-bold px-4 py-3 rounded-2xl text-xs sm:text-sm">
+                            🔊 Dengar Sambutan
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Peta 3 Ruang Lingkup Materi Sesuai Kisi-Kisi -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Kartu Bab 1 -->
+                <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-sky-200 flex flex-col justify-between space-y-3 hover:border-sky-400 transition">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-3xl bg-sky-100 p-2.5 rounded-2xl">🪪</span>
+                            <span class="text-xs font-extrabold bg-sky-100 text-sky-800 px-2.5 py-1 rounded-full">Kisi-Kisi No. 1–5, 24, 29</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-sky-900">Bab 1: Perbedaan Identitas Diri</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 font-semibold">Buat Kartu Identitas Murid, amati 3 murid Kota Cirebon, bandingkan data dua murid, dan berlatih cara berkenalan.</p>
+                    </div>
+                    <button type="button" onclick="switchTab('bab1')" class="btn-kid w-full bg-sky-500 hover:bg-sky-600 text-white font-display font-bold py-2.5 rounded-2xl text-sm">
+                        Buka Bab 1 →
+                    </button>
+                </div>
+
+                <!-- Kartu Bab 2 -->
+                <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-orange-200 flex flex-col justify-between space-y-3 hover:border-orange-400 transition">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-3xl bg-orange-100 p-2.5 rounded-2xl">👘</span>
+                            <span class="text-xs font-extrabold bg-orange-100 text-orange-800 px-2.5 py-1 rounded-full">Kisi-Kisi No. 6–10, 21, 26</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-orange-900">Bab 2: Perbedaan Suku Sekitar</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 font-semibold">Kenali pakaian adat, bandingkan Keraton Kasepuhan & Rumah Gadang, kebiasaan makan, dan game pilah kartu.</p>
+                    </div>
+                    <button type="button" onclick="switchTab('bab2')" class="btn-kid w-full bg-orange-500 hover:bg-orange-600 text-white font-display font-bold py-2.5 rounded-2xl text-sm">
+                        Buka Bab 2 →
+                    </button>
+                </div>
+
+                <!-- Kartu Bab 3 -->
+                <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-emerald-200 flex flex-col justify-between space-y-3 hover:border-emerald-400 transition">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-3xl bg-emerald-100 p-2.5 rounded-2xl">🤝</span>
+                            <span class="text-xs font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">Kisi-Kisi No. 11–20, 22–30</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-emerald-900">Bab 3: Budaya & Toleransi</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 font-semibold">Eksplorasi Tari Topeng, Empal Gentong, Gong Sekaten, Upacara Ngaben, serta simulasi kasus toleransi.</p>
+                    </div>
+                    <button type="button" onclick="switchTab('bab3')" class="btn-kid w-full bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold py-2.5 rounded-2xl text-sm">
+                        Buka Bab 3 →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Info Fitur Baca Materi -->
+            <div class="bg-indigo-50 border-2 border-indigo-200 rounded-3xl p-4 flex items-center gap-3">
+                <span class="text-2xl sm:text-3xl shrink-0">🔊</span>
+                <p class="text-xs sm:text-sm font-bold text-indigo-900">
+                    Tips Belajar: Tekan tombol <span class="bg-white px-2 py-0.5 rounded-lg border border-indigo-300">🔊 Bacakan</span> di setiap materi atau soal untuk mendengarkan penjelasan berbahasa Indonesia!
+                </p>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 1: BAB 1 IDENTITAS DIRI ==================== -->
+        <section id="tab-bab1" class="tab-section hidden space-y-5 animate-fade-up">
+            <!-- Header Bab 1 -->
+            <div class="bg-gradient-to-r from-sky-500 to-blue-600 text-white rounded-3xl p-5 shadow-md">
+                <span class="bg-white/20 text-xs font-extrabold px-3 py-1 rounded-full">Bab 1 • Kisi-Kisi No. 1–5, 24, 29</span>
+                <h2 class="text-2xl font-display font-bold mt-1.5">🪪 Perbedaan Identitas Diri</h2>
+                <p class="text-xs sm:text-sm text-sky-100 font-semibold mt-1">Mengenal unsur identitas pada kartu murid, ciri fisik, perbedaan asal daerah, dan cara berkenalan yang sopan.</p>
+            </div>
+
+            <!-- 1A. Pembuat Kartu Identitas Murid & Cara Berkenalan (Kisi-Kisi No. 1 & 4) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <!-- Form Pembuat Kartu -->
+                <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-sky-200 space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="bg-sky-100 text-sky-800 text-xs font-extrabold px-2.5 py-1 rounded-full">🪪 Kisi-Kisi No. 1</span>
+                            <h3 class="text-lg font-bold text-sky-900 mt-1">Buat Kartu Identitas Muridmu!</h3>
+                        </div>
+                        <button type="button" onclick="toggleTTS(this, 'Unsur identitas diri yang tercantum pada kartu identitas murid antara lain nama lengkap, tempat dan tanggal lahir, kelas, asal daerah atau alamat, serta sekolah. Ayo isi datamu untuk membuat kartu identitas!')" data-label="🔊 Bacakan" class="shrink-0 bg-sky-100 hover:bg-sky-200 text-sky-800 border border-sky-300 px-2.5 py-1.5 rounded-xl text-xs font-bold transition">
+                            🔊 Bacakan
+                        </button>
+                    </div>
+                    <div class="space-y-2.5 text-sm">
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-600 mb-1">Nama Lengkap</label>
+                            <input id="inputNama" type="text" placeholder="Contoh: Raka Pratama" oninput="updateIdCard()" class="w-full px-3.5 py-2 rounded-xl border-2 border-slate-200 focus:border-sky-400 outline-none font-bold">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-xs font-extrabold text-slate-600 mb-1">Asal Daerah</label>
+                                <input id="inputDaerah" type="text" placeholder="Contoh: Kota Cirebon" oninput="updateIdCard()" class="w-full px-3.5 py-2 rounded-xl border-2 border-slate-200 focus:border-sky-400 outline-none font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-extrabold text-slate-600 mb-1">Suku / Bahasa</label>
+                                <input id="inputSuku" type="text" placeholder="Contoh: Cirebon" oninput="updateIdCard()" class="w-full px-3.5 py-2 rounded-xl border-2 border-slate-200 focus:border-sky-400 outline-none font-bold">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-600 mb-1">Hobi / Kesukaan</label>
+                            <input id="inputHobi" type="text" placeholder="Contoh: Menari Topeng & Membaca" oninput="updateIdCard()" class="w-full px-3.5 py-2 rounded-xl border-2 border-slate-200 focus:border-sky-400 outline-none font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-600 mb-1">Pilih Avatar</label>
+                            <div class="flex gap-2">
+                                <button type="button" onclick="setAvatar('🧒🏽')" class="w-10 h-10 text-xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-200 rounded-xl">🧒🏽</button>
+                                <button type="button" onclick="setAvatar('👧🏻')" class="w-10 h-10 text-xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-200 rounded-xl">👧🏻</button>
+                                <button type="button" onclick="setAvatar('🧕🏽')" class="w-10 h-10 text-xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-200 rounded-xl">🧕🏽</button>
+                                <button type="button" onclick="setAvatar('👦🏾')" class="w-10 h-10 text-xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-200 rounded-xl">👦🏾</button>
+                                <button type="button" onclick="setAvatar('🧑🏻‍🎓')" class="w-10 h-10 text-xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-200 rounded-xl">🧑🏻‍🎓</button>
+                            </div>
+                        </div>
+                        <button type="button" onclick="claimIdCardStar()" class="btn-kid w-full bg-sky-500 hover:bg-sky-600 text-white font-display font-bold py-2.5 rounded-2xl text-sm">
+                            ⭐ Simpan Kartu & Klaim Bintang
+                        </button>
+                        <p id="idCardMsg" class="text-xs font-bold text-emerald-600 hidden"></p>
+                    </div>
+                </div>
+
+                <!-- Pratinjau Kartu Identitas + Cara Berkenalan -->
+                <div class="space-y-4">
+                    <!-- Kartu Identitas -->
+                    <div class="bg-gradient-to-br from-blue-600 via-sky-500 to-cyan-500 text-white rounded-3xl p-5 shadow-lg border-4 border-white relative overflow-hidden">
+                        <div class="flex items-center justify-between border-b border-white/30 pb-2 mb-3">
+                            <div>
+                                <p class="text-[10px] uppercase tracking-wider font-extrabold text-sky-100">Kartu Identitas Pelajar</p>
+                                <p class="font-display font-bold text-sm">SDN Nusantara • Kelas IV</p>
+                            </div>
+                            <span class="text-2xl">🇮🇩</span>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div id="cardAvatar" class="w-20 h-20 rounded-2xl bg-white/25 border-2 border-white/60 flex items-center justify-center text-4xl shrink-0">
+                                🧒🏽
+                            </div>
+                            <div class="space-y-1 text-xs sm:text-sm min-w-0">
+                                <p class="truncate"><span class="text-sky-100 font-bold">Nama:</span> <strong id="cardNama">Sahabat Pancasila</strong></p>
+                                <p class="truncate"><span class="text-sky-100 font-bold">Asal Daerah:</span> <strong id="cardDaerah">Kota Cirebon</strong></p>
+                                <p class="truncate"><span class="text-sky-100 font-bold">Suku/Bahasa:</span> <strong id="cardSuku">Cirebon</strong></p>
+                                <p class="truncate"><span class="text-sky-100 font-bold">Hobi:</span> <strong id="cardHobi">Belajar & Bermain</strong></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cara Berkenalan Murid Baru (Kisi-Kisi No. 4) -->
+                    <div class="bg-emerald-50 rounded-3xl p-4 border-2 border-emerald-200 text-xs sm:text-sm font-semibold text-emerald-900">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <p class="font-extrabold text-emerald-800">👋 Cara Murid Baru Memperkenalkan Diri (Kisi-Kisi No. 4):</p>
+                            <button type="button" onclick="toggleTTS(this, readBab1IntroText)" data-label="🔊 Bacakan" class="shrink-0 bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-1 rounded-xl text-[11px] font-bold transition">
+                                🔊 Bacakan
+                            </button>
+                        </div>
+                        <p>"Selamat pagi teman-teman! Perkenalkan nama saya <strong id="introNama">Sahabat Pancasila</strong>, saya pindahan dari <strong id="introDaerah">Kota Cirebon</strong>. Senang sekali bisa belajar bersama kalian!"</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1B. Pengamatan Visual 3 Murid Kota Cirebon (Kisi-Kisi No. 3) -->
+            <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-purple-200 space-y-4">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                        <span class="bg-purple-100 text-purple-800 text-xs font-extrabold px-2.5 py-1 rounded-full">👀 Kisi-Kisi No. 3</span>
+                        <h3 class="text-lg font-bold text-purple-900 mt-1">Amati 3 Murid di Kota Cirebon dengan Ciri Diri Berbeda</h3>
+                    </div>
+                    <button type="button" onclick="toggleTTS(this, 'Amati tiga murid di Kota Cirebon dengan ciri diri berbeda. Pertama, Galih berambut lurus, kulit kuning langsat, suka menari Topeng. Kedua, Nayla memakai jilbab, kulit sawo matang, berkacamata. Ketiga, Edo berambut keriting, kulit gelap, hobi bermain sepak bola. Ketiganya memiliki ciri diri yang unik, namun tetap rukun dan saling menghargai.')" data-label="🔊 Bacakan Materi" class="bg-purple-100 hover:bg-purple-200 text-purple-800 border border-purple-300 px-3 py-1.5 rounded-xl text-xs font-bold transition">
+                        🔊 Bacakan Materi
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <!-- Galih -->
+                    <div class="bg-purple-50 rounded-2xl p-4 border-2 border-purple-200 text-center space-y-1.5">
+                        <div class="w-16 h-16 mx-auto rounded-full bg-white border-2 border-purple-300 flex items-center justify-center text-3xl shadow-sm">👦🏻</div>
+                        <h4 class="font-display font-bold text-purple-900">Galih</h4>
+                        <p class="text-xs text-slate-600 font-semibold">Rambut lurus, kulit kuning langsat, suka menari Topeng Cirebon.</p>
+                    </div>
+                    <!-- Nayla -->
+                    <div class="bg-pink-50 rounded-2xl p-4 border-2 border-pink-200 text-center space-y-1.5">
+                        <div class="w-16 h-16 mx-auto rounded-full bg-white border-2 border-pink-300 flex items-center justify-center text-3xl shadow-sm">🧕🏽</div>
+                        <h4 class="font-display font-bold text-pink-900">Nayla</h4>
+                        <p class="text-xs text-slate-600 font-semibold">Memakai jilbab, kulit sawo matang, berkacamata, gemar membaca.</p>
+                    </div>
+                    <!-- Edo -->
+                    <div class="bg-amber-50 rounded-2xl p-4 border-2 border-amber-200 text-center space-y-1.5">
+                        <div class="w-16 h-16 mx-auto rounded-full bg-white border-2 border-amber-300 flex items-center justify-center text-3xl shadow-sm">👦🏾</div>
+                        <h4 class="font-display font-bold text-amber-900">Edo</h4>
+                        <p class="text-xs text-slate-600 font-semibold">Rambut keriting, kulit cokelat gelap, hobi bermain sepak bola.</p>
+                    </div>
+                </div>
+                <div class="bg-purple-100/70 rounded-2xl p-3 text-xs sm:text-sm font-bold text-purple-900">
+                    💡 <strong>Kesimpulan Penting:</strong> Setiap anak memiliki ciri fisik dan kegemaran yang berbeda-beda (unik). Perbedaan itu adalah anugerah Tuhan yang harus kita syukuri dan hormati!
+                </div>
+            </div>
+
+            <!-- 1C. Tabel Data 2 Murid dari Daerah Berbeda (Kisi-Kisi No. 2 & 5) -->
+            <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-amber-200 space-y-3">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                        <span class="bg-amber-100 text-amber-800 text-xs font-extrabold px-2.5 py-1 rounded-full">📊 Kisi-Kisi No. 2 & 5</span>
+                        <h3 class="text-lg font-bold text-amber-900 mt-1">Bandingkan Data Identitas Dua Murid</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 font-semibold">Mengapa identitas diri dua murid bisa berbeda? Karena mereka lahir di <strong>daerah, keluarga, suku, dan lingkungan budaya yang berbeda</strong>.</p>
+                    </div>
+                    <button type="button" onclick="toggleTTS(this, 'Mengapa identitas diri dua murid bisa berbeda? Karena mereka lahir di daerah, keluarga, suku, dan lingkungan budaya yang berbeda. Contohnya Dika berasal dari Kota Cirebon, berbahasa Cirebon, dan makanan khasnya Empal Gentong serta Nasi Jamblang. Sedangkan Sari berasal dari Kota Padang, berbahasa Minangkabau, dan makanan khasnya Rendang serta Sate Padang.')" data-label="🔊 Bacakan Materi" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-3 py-1.5 rounded-xl text-xs font-bold transition">
+                        🔊 Bacakan Materi
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-amber-100 text-amber-900">
+                                <th class="p-3 rounded-tl-xl font-extrabold">Unsur Identitas</th>
+                                <th class="p-3 font-extrabold">Dika (Jawa Barat)</th>
+                                <th class="p-3 rounded-tr-xl font-extrabold">Sari (Sumatera Barat)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-amber-100 font-semibold">
+                            <tr class="bg-amber-50/40">
+                                <td class="p-3 font-bold text-slate-700">Asal Daerah</td>
+                                <td class="p-3">Kota Cirebon</td>
+                                <td class="p-3">Kota Padang</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-slate-700">Bahasa Daerah</td>
+                                <td class="p-3">Bahasa Cirebon</td>
+                                <td class="p-3">Bahasa Minangkabau</td>
+                            </tr>
+                            <tr class="bg-amber-50/40">
+                                <td class="p-3 font-bold text-slate-700">Makanan Khas</td>
+                                <td class="p-3">Empal Gentong & Nasi Jamblang</td>
+                                <td class="p-3">Rendang & Sate Padang</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="flex justify-end pt-1">
+                    <button type="button" onclick="switchTab('bab2')" class="btn-kid bg-orange-500 hover:bg-orange-600 text-white font-display font-bold px-5 py-2.5 rounded-2xl text-sm">
+                        Lanjut ke Bab 2: Suku →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: BAB 2 PERBEDAAN SUKU ==================== -->
+        <section id="tab-bab2" class="tab-section hidden space-y-5 animate-fade-up">
+            <!-- Header Bab 2 -->
+            <div class="bg-gradient-to-r from-orange-500 to-rose-500 text-white rounded-3xl p-5 shadow-md">
+                <span class="bg-white/20 text-xs font-extrabold px-3 py-1 rounded-full">Bab 2 • Kisi-Kisi No. 6–10, 21, 26</span>
+                <h2 class="text-2xl font-display font-bold mt-1.5">👘 Perbedaan Suku di Lingkungan Sekitar</h2>
+                <p class="text-xs sm:text-sm text-orange-100 font-semibold mt-1">Mengenal pakaian adat, rumah tradisional, kuliner daerah, dan membedakan ciri suku dari kesukaan pribadi.</p>
+            </div>
+
+            <!-- 2A. Tebak Suku dari Pakaian Adat (Kisi-Kisi No. 6) -->
+            <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-orange-200 space-y-4">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                        <span class="bg-orange-100 text-orange-800 text-xs font-extrabold px-2.5 py-1 rounded-full">👘 Kisi-Kisi No. 6</span>
+                        <h3 class="text-lg font-bold text-orange-900 mt-1">Kenali Pakaian Adat & Asal Sukunya (Klik Kartu!)</h3>
+                    </div>
+                    <button type="button" onclick="toggleTTS(this, 'Mari kenali pakaian adat dan asal sukunya. Batik Mega Mendung dan Kebaya berasal dari Suku Cirebon. Bundo Kanduang dengan penutup kepala berbentuk tanduk berasal dari Suku Minangkabau. Payas Agung berasal dari Suku Bali. Sedangkan Rok Rumbai dan Mahkota Bulu Cenderawasih berasal dari Suku Papua.')" data-label="🔊 Bacakan Materi" class="bg-orange-100 hover:bg-orange-200 text-orange-900 border border-orange-300 px-3 py-1.5 rounded-xl text-xs font-bold transition">
+                        🔊 Bacakan Materi
+                    </button>
+                </div>
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="adatCardsGrid">
+                    <!-- Diisi oleh JS -->
+                </div>
+            </div>
+
+            <!-- 2B. Perbandingan Keraton Kasepuhan Cirebon vs Rumah Gadang (Kisi-Kisi No. 26) -->
+            <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-amber-300 space-y-4">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                        <span class="bg-amber-100 text-amber-800 text-xs font-extrabold px-2.5 py-1 rounded-full">🏯 Kisi-Kisi No. 26 (Wajib Paham untuk Uraian!)</span>
+                        <h3 class="text-lg font-bold text-amber-900 mt-1">Bandingkan: Keraton Kasepuhan Cirebon vs Rumah Gadang Minangkabau</h3>
+                    </div>
+                    <button type="button" onclick="toggleTTS(this, 'Mari bandingkan Keraton Kasepuhan Cirebon dan Rumah Gadang Minangkabau. Keraton Kasepuhan di Kota Cirebon memiliki gerbang bata merah yang megah dan bentuk atap limasan bertingkat. Sedangkan Rumah Gadang dari Minangkabau memiliki ciri utama atap gonjong yang melengkung runcing seperti tanduk kerbau dan berbentuk rumah panggung dari kayu berukir.')" data-label="🔊 Bacakan Materi" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-3 py-1.5 rounded-xl text-xs font-bold transition">
+                        🔊 Bacakan Materi
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Gambar Keraton Kasepuhan dari folder IMG -->
+                    <div class="bg-orange-50 rounded-2xl p-4 border-2 border-orange-200 space-y-2.5">
+                        <img
+                            src="IMG/keraton_kasepuhan.jpg"
+                            alt="Keraton Kasepuhan Kota Cirebon"
+                            onerror="this.onerror=null; this.src='https://placehold.co/600x340/FFEDD5/9A3412?text=IMG%2Fkeraton_kasepuhan.jpg';"
+                            class="w-full h-44 sm:h-48 object-cover rounded-xl bg-sky-100 border border-orange-200"
+                        >
+                        <h4 class="font-display font-bold text-orange-900 text-base">🏛️ Keraton Kasepuhan (Kota Cirebon)</h4>
+                        <ul class="text-xs text-slate-700 font-semibold list-disc pl-4 space-y-1">
+                            <li>Memiliki <strong>gerbang bata merah</strong> (gapura) khas Cirebon.</li>
+                            <li>Atap berbentuk <strong>limasan bertingkat</strong> dengan pendopo terbuka.</li>
+                            <li>Perpaduan budaya Sunda, Jawa, Islam, dan Tionghoa.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Gambar Rumah Gadang dari folder IMG -->
+                    <div class="bg-amber-50 rounded-2xl p-4 border-2 border-amber-200 space-y-2.5">
+                        <img
+                            src="IMG/rumah_gadang.jpg"
+                            alt="Rumah Gadang Minangkabau"
+                            onerror="this.onerror=null; this.src='https://placehold.co/600x340/FEF3C7/92400E?text=IMG%2Frumah_gadang.jpg';"
+                            class="w-full h-44 sm:h-48 object-cover rounded-xl bg-sky-100 border border-amber-200"
+                        >
+                        <h4 class="font-display font-bold text-amber-900 text-base">🏠 Rumah Gadang (Minangkabau)</h4>
+                        <ul class="text-xs text-slate-700 font-semibold list-disc pl-4 space-y-1">
+                            <li>Atap <strong>gonjong melengkung runcing</strong> seperti tanduk kerbau.</li>
+                            <li>Berbentuk <strong>rumah panggung</strong> dari kayu penuh ukiran.</li>
+                            <li>Berasal dari Suku Minangkabau, Sumatera Barat.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2C. Kebiasaan Makan 2 Keluarga & Kuliner Cirebon (Kisi-Kisi No. 8 & 9) -->
+            <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-rose-200 space-y-3">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                        <span class="bg-rose-100 text-rose-800 text-xs font-extrabold px-2.5 py-1 rounded-full">🍲 Kisi-Kisi No. 8 & 9</span>
+                        <h3 class="text-lg font-bold text-rose-900 mt-1">Perbandingan Kebiasaan Makan Keluarga Berbeda Suku</h3>
+                    </div>
+                    <button type="button" onclick="toggleTTS(this, 'Perbandingan kebiasaan makan dua keluarga berbeda suku. Keluarga Pak Ahmad dari Suku Cirebon sering memasak Empal Gentong di dalam gentong tanah liat dan menyantap Nasi Jamblang beralas daun jati. Sedangkan Keluarga Ibu Sari dari Suku Minangkabau memiliki tradisi Makan Bajamba, yaitu makan bersama duduk bersila melingkar dengan lauk Rendang yang kaya rempah.')" data-label="🔊 Bacakan Materi" class="bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-300 px-3 py-1.5 rounded-xl text-xs font-bold transition">
+                        🔊 Bacakan Materi
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm font-semibold">
+                    <div class="bg-rose-50 rounded-2xl p-4 border-2 border-rose-200 space-y-2.5">
+                        <img
+                            src="IMG/makan_cirebon.jpg"
+                            alt="Kebiasaan Makan Suku Cirebon"
+                            onerror="this.onerror=null; this.src='https://placehold.co/500x260/FFE4E6/9F1239?text=IMG%2Fmakan_cirebon.jpg';"
+                            class="w-full h-36 object-cover rounded-xl border border-rose-200 bg-white"
+                        >
+                        <h4 class="font-display font-bold text-rose-900 text-base">Keluarga Pak Ahmad (Suku Cirebon)</h4>
+                        <p class="text-slate-700">Memasak <strong>Empal Gentong</strong> dalam gentong tanah liat dengan kayu bakar, serta menyantap <strong>Nasi Jamblang</strong> yang dibungkus daun jati wangi.</p>
+                    </div>
+                    <div class="bg-amber-50 rounded-2xl p-4 border-2 border-amber-200 space-y-2.5">
+                        <img
+                            src="IMG/makan_bajamba.jpg"
+                            alt="Tradisi Makan Bajamba Minangkabau"
+                            onerror="this.onerror=null; this.src='https://placehold.co/500x260/FEF3C7/92400E?text=IMG%2Fmakan_bajamba.jpg';"
+                            class="w-full h-36 object-cover rounded-xl border border-amber-200 bg-white"
+                        >
+                        <h4 class="font-display font-bold text-amber-900 text-base">Keluarga Ibu Sari (Suku Minangkabau)</h4>
+                        <p class="text-slate-700">Memiliki tradisi <strong>Makan Bajamba</strong> (makan bersama dalam satu wadah besar sambil duduk bersila) dengan lauk <strong>Rendang</strong> kaya rempah.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2D. Mini-Game Pilah Kartu: Perbedaan Suku vs Kesukaan Pribadi (Kisi-Kisi No. 10) -->
+            <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-indigo-200 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span class="bg-indigo-100 text-indigo-800 text-xs font-extrabold px-2.5 py-1 rounded-full">🎮 Mini-Game • Kisi-Kisi No. 10</span>
+                        <h3 class="text-lg font-bold text-indigo-900 mt-1">Pilah Kartu: Perbedaan Suku atau Kesukaan Pribadi?</h3>
+                    </div>
+                    <span id="sortProgress" class="bg-indigo-100 text-indigo-800 font-extrabold text-xs px-3 py-1 rounded-full">Kartu 1 / 6</span>
+                </div>
+
+                <div id="sortGameBox" class="bg-indigo-50 rounded-3xl p-5 border-2 border-indigo-200 text-center space-y-4">
+                    <p id="sortCardText" class="font-display font-bold text-lg sm:text-xl text-indigo-950 min-h-[3.5rem] flex items-center justify-center"></p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg mx-auto">
+                        <button type="button" onclick="answerSort('suku')" class="btn-kid bg-orange-500 hover:bg-orange-600 text-white font-display font-bold py-3 px-4 rounded-2xl text-sm">
+                            🏮 Perbedaan Suku / Budaya
+                        </button>
+                        <button type="button" onclick="answerSort('pribadi')" class="btn-kid bg-sky-500 hover:bg-sky-600 text-white font-display font-bold py-3 px-4 rounded-2xl text-sm">
+                            🎨 Perbedaan Kesukaan Pribadi
+                        </button>
+                    </div>
+                    <div id="sortFeedback" class="text-xs sm:text-sm font-bold min-h-[1.5rem]"></div>
+                </div>
+
+                <div class="flex justify-end">
+                    <button type="button" onclick="switchTab('bab3')" class="btn-kid bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold px-5 py-2.5 rounded-2xl text-sm">
+                        Lanjut ke Bab 3: Budaya & Toleransi →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: BAB 3 BUDAYA & TOLERANSI ==================== -->
+        <section id="tab-bab3" class="tab-section hidden space-y-5 animate-fade-up">
+            <!-- Header Bab 3 -->
+            <div class="bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-3xl p-5 shadow-md">
+                <span class="bg-white/20 text-xs font-extrabold px-3 py-1 rounded-full">Bab 3 • Kisi-Kisi No. 11–20, 22, 23, 25, 27, 28, 30</span>
+                <h2 class="text-2xl font-display font-bold mt-1.5">🤝 Merawat Budaya & Sikap Toleransi</h2>
+                <p class="text-xs sm:text-sm text-emerald-100 font-semibold mt-1">Mengenal tarian, makanan, upacara adat, festival budaya Cirebon–Nusantara, serta berlatih sikap toleransi.</p>
+            </div>
+
+            <!-- 3A. Galeri Budaya + Tabel Budaya Antardaerah (Kisi-Kisi No. 12–16 & 27) -->
+            <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-sky-200 space-y-4">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                        <span class="bg-sky-100 text-sky-800 text-xs font-extrabold px-2.5 py-1 rounded-full">🎭 Kisi-Kisi No. 12–16 & 27</span>
+                        <h3 class="text-lg font-bold text-sky-900 mt-1">Tabel & Kartu Keberagaman Budaya Daerah</h3>
+                    </div>
+                    <button type="button" onclick="toggleTTS(this, 'Indonesia memiliki keberagaman budaya yang luar biasa. Di Kota Cirebon ada Tari Topeng Cirebon, makanan khas Empal Gentong dan Nasi Jamblang, serta Festival Gong Sekaten yang bermanfaat melestarikan budaya agar tidak punah dan mempererat kerukunan warga. Di Bali ada Tari Kecak dan Upacara Ngaben. Di Sumatera Barat ada Tari Piring dan Rendang. Di Aceh ada Tari Saman dan Mie Aceh.')" data-label="🔊 Bacakan Materi" class="bg-sky-100 hover:bg-sky-200 text-sky-800 border border-sky-300 px-3 py-1.5 rounded-xl text-xs font-bold transition">
+                        🔊 Bacakan Materi
+                    </button>
+                </div>
+
+                <!-- 4 Kartu Budaya Utama -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                    <div class="bg-orange-50 rounded-2xl p-3.5 border-2 border-orange-200 space-y-2">
+                        <img
+                            src="IMG/tari_topeng.jpg"
+                            alt="Tari Topeng Cirebon"
+                            onerror="this.onerror=null; this.src='https://placehold.co/400x260/FFEDD5/9A3412?text=Tari+Topeng';"
+                            class="w-full h-32 object-cover rounded-xl border border-orange-200 bg-white"
+                        >
+                        <h4 class="font-display font-bold text-sm text-orange-900">Tari Topeng Cirebon</h4>
+                        <p class="text-slate-600 font-semibold">Tarian khas Kota Cirebon yang menggunakan topeng beragam watak (Panji, Samba, Rumyang, Tumenggung, Kelana).</p>
+                    </div>
+                    <div class="bg-rose-50 rounded-2xl p-3.5 border-2 border-rose-200 space-y-2">
+                        <img
+                            src="IMG/empal_gentong.jpg"
+                            alt="Empal Gentong Cirebon"
+                            onerror="this.onerror=null; this.src='https://placehold.co/400x260/FFE4E6/9F1239?text=Empal+Gentong';"
+                            class="w-full h-32 object-cover rounded-xl border border-rose-200 bg-white"
+                        >
+                        <h4 class="font-display font-bold text-sm text-rose-900">Empal Gentong</h4>
+                        <p class="text-slate-600 font-semibold">Makanan khas Cirebon ini merupakan bagian penting dari keberagaman budaya kuliner Indonesia.</p>
+                    </div>
+                    <div class="bg-purple-50 rounded-2xl p-3.5 border-2 border-purple-200 space-y-2">
+                        <img
+                            src="IMG/upacara_ngaben.jpg"
+                            alt="Upacara Ngaben Bali"
+                            onerror="this.onerror=null; this.src='https://placehold.co/400x260/F3E8FF/6B21A8?text=Upacara+Ngaben';"
+                            class="w-full h-32 object-cover rounded-xl border border-purple-200 bg-white"
+                        >
+                        <h4 class="font-display font-bold text-sm text-purple-900">Upacara Ngaben (Bali)</h4>
+                        <p class="text-slate-600 font-semibold">Upacara adat pembakaran jenazah masyarakat Hindu yang berasal dari Provinsi Bali.</p>
+                    </div>
+                    <div class="bg-amber-50 rounded-2xl p-3.5 border-2 border-amber-200 space-y-2">
+                        <img
+                            src="IMG/gong_sekaten.jpg"
+                            alt="Festival Gong Sekaten Cirebon"
+                            onerror="this.onerror=null; this.src='https://placehold.co/400x260/FEF3C7/92400E?text=Gong+Sekaten';"
+                            class="w-full h-32 object-cover rounded-xl border border-amber-200 bg-white"
+                        >
+                        <h4 class="font-display font-bold text-sm text-amber-900">Festival Gong Sekaten</h4>
+                        <p class="text-slate-600 font-semibold">Tradisi di Keraton Cirebon. Manfaatnya: melestarikan budaya agar tidak punah & mempererat kerukunan warga.</p>
+                    </div>
+                </div>
+
+                <!-- Tabel Budaya Antardaerah -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-sky-100 text-sky-900">
+                                <th class="p-2.5 rounded-tl-xl font-extrabold">Daerah</th>
+                                <th class="p-2.5 font-extrabold">Tarian Khas</th>
+                                <th class="p-2.5 font-extrabold">Makanan Khas</th>
+                                <th class="p-2.5 rounded-tr-xl font-extrabold">Tradisi / Upacara</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-sky-100 font-semibold">
+                            <tr class="bg-sky-50/40">
+                                <td class="p-2.5 font-bold">Kota Cirebon</td>
+                                <td class="p-2.5">Tari Topeng</td>
+                                <td class="p-2.5">Empal Gentong, Nasi Jamblang</td>
+                                <td class="p-2.5">Gong Sekaten, Panjang Jimat</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2.5 font-bold">Bali</td>
+                                <td class="p-2.5">Tari Kecak, Tari Pendet</td>
+                                <td class="p-2.5">Ayam Betutu</td>
+                                <td class="p-2.5">Upacara Ngaben</td>
+                            </tr>
+                            <tr class="bg-sky-50/40">
+                                <td class="p-2.5 font-bold">Sumatera Barat</td>
+                                <td class="p-2.5">Tari Piring</td>
+                                <td class="p-2.5">Rendang</td>
+                                <td class="p-2.5">Tabuik, Makan Bajamba</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2.5 font-bold">Aceh</td>
+                                <td class="p-2.5">Tari Saman</td>
+                                <td class="p-2.5">Mie Aceh</td>
+                                <td class="p-2.5">Peusijuek</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 3B. Simulasi Kasus Toleransi + Meteran Kerukunan -->
+            <div class="bg-emerald-50 rounded-3xl p-5 border-2 border-emerald-300 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span class="bg-emerald-200 text-emerald-900 text-xs font-extrabold px-2.5 py-1 rounded-full">💖 Kisi-Kisi No. 11, 17–20, 28, 30</span>
+                        <h3 class="text-lg font-bold text-emerald-950 mt-1">Simulasi "Pilih Sikap Toleransimu!"</h3>
+                    </div>
+                    <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-2xl border-2 border-emerald-200">
+                        <span class="text-xs font-extrabold text-emerald-800">Meteran Kerukunan:</span>
+                        <span id="harmonyPercent" class="font-display font-bold text-emerald-600 text-sm">0%</span>
+                    </div>
+                </div>
+                <div class="w-full h-3.5 bg-white rounded-full overflow-hidden border border-emerald-200">
+                    <div id="harmonyBar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Daftar Skenario -->
+            <div id="scenarioContainer" class="space-y-4">
+                <!-- Diisi oleh JS -->
+            </div>
+
+            <div class="flex justify-end">
+                <button type="button" onclick="switchTab('psas')" class="btn-kid bg-blue-600 hover:bg-blue-700 text-white font-display font-bold px-6 py-3 rounded-2xl text-sm sm:text-base">
+                    🏆 Siap Kerjakan Tryout PSAS 30 Soal! →
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: TRYOUT PSAS 30 SOAL ==================== -->
+        <section id="tab-psas" class="tab-section hidden space-y-5 animate-fade-up">
+            <!-- Layar Menu Paket Tryout -->
+            <div id="quizMenuScreen" class="space-y-4">
+                <div class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-3xl p-5 sm:p-6 shadow-md">
+                    <span class="bg-white/20 text-xs font-extrabold px-3 py-1 rounded-full">📝 Latihan Lengkap 100% Sesuai Kisi-Kisi</span>
+                    <h2 class="text-2xl sm:text-3xl font-display font-bold mt-1.5">Tryout PSAS Pendidikan Pancasila Kelas IV</h2>
+                    <p class="text-xs sm:text-sm text-blue-100 font-semibold mt-1">Pilih paket soal yang ingin kamu kerjakan. Setiap soal dilengkapi pembahasan dan tombol baca suara!</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <button type="button" onclick="startPSAS('all')" class="btn-kid text-left bg-white hover:bg-blue-50 border-4 border-blue-400 rounded-3xl p-5 space-y-1.5">
+                        <span class="inline-block bg-blue-600 text-white text-xs font-extrabold px-3 py-1 rounded-full">⭐ REKOMENDASI</span>
+                        <h3 class="text-lg font-display font-bold text-blue-900">Paket Lengkap (30 Soal: No. 1–30)</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 font-semibold">Gabungan Pilihan Ganda, Pilihan Ganda Kompleks, dan Uraian Terbimbing.</p>
+                    </button>
+
+                    <button type="button" onclick="startPSAS('pg')" class="btn-kid text-left bg-white hover:bg-amber-50 border-2 border-amber-300 rounded-3xl p-5 space-y-1.5">
+                        <span class="inline-block bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full">Bagian A</span>
+                        <h3 class="text-lg font-display font-bold text-amber-900">Pilihan Ganda (No. 1–20)</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 font-semibold">20 soal pilihan ganda identitas diri, suku sekitar, budaya, dan toleransi.</p>
+                    </button>
+
+                    <button type="button" onclick="startPSAS('pgk')" class="btn-kid text-left bg-white hover:bg-purple-50 border-2 border-purple-300 rounded-3xl p-5 space-y-1.5">
+                        <span class="inline-block bg-purple-100 text-purple-800 text-xs font-extrabold px-3 py-1 rounded-full">Bagian B</span>
+                        <h3 class="text-lg font-display font-bold text-purple-900">Pilihan Ganda Kompleks (No. 21–25)</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 font-semibold">5 soal ceklis ganda (memilih lebih dari satu jawaban yang benar).</p>
+                    </button>
+
+                    <button type="button" onclick="startPSAS('uraian')" class="btn-kid text-left bg-white hover:bg-emerald-50 border-2 border-emerald-300 rounded-3xl p-5 space-y-1.5">
+                        <span class="inline-block bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full">Bagian C</span>
+                        <h3 class="text-lg font-display font-bold text-emerald-900">Uraian Terbimbing (No. 26–30)</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 font-semibold">5 soal uraian HOTS lengkap dengan rubrik & perbandingan kunci jawaban.</p>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Layar Mengerjakan Soal -->
+            <div id="quizPlayScreen" class="hidden space-y-4">
+                <!-- Bar Progres -->
+                <div class="bg-white rounded-3xl p-4 shadow-sm border-2 border-blue-200 flex flex-wrap items-center justify-between gap-2">
+                    <button type="button" onclick="backToQuizMenu()" class="text-xs font-extrabold text-slate-600 hover:text-blue-600 bg-slate-100 px-3 py-1.5 rounded-xl">
+                        ← Kembali ke Menu
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <span id="quizStreakBadge" class="hidden bg-orange-100 text-orange-700 text-xs font-extrabold px-2.5 py-1 rounded-full">🔥 Kombo 2x</span>
+                        <span id="quizCounter" class="font-display font-bold text-blue-800 text-sm">Soal 1 / 30</span>
+                    </div>
+                </div>
+
+                <!-- Kartu Soal Utama -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-blue-200 space-y-4">
+                    <!-- Badge Kisi-Kisi & Tombol Speaker -->
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="quizKisiTag" class="text-xs font-extrabold px-3 py-1 rounded-full bg-blue-100 text-blue-800"></span>
+                            <span id="quizTypeTag" class="text-xs font-extrabold px-3 py-1 rounded-full bg-purple-100 text-purple-800"></span>
+                        </div>
+                        <button type="button" id="quizTtsBtn" onclick="toggleTTS(this, getCurrentQuizSpeechText)" data-label="🔊 Bacakan Soal" class="bg-sky-100 hover:bg-sky-200 text-sky-800 border-2 border-sky-300 px-3 py-1.5 rounded-xl text-xs font-bold transition">
+                            🔊 Bacakan Soal
+                        </button>
+                    </div>
+
+                    <!-- Kotak Stimulus (Cerita/Tabel/Gambar) -->
+                    <div id="quizStimulusBox" class="hidden bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 text-xs sm:text-sm font-semibold text-slate-700"></div>
+
+                    <!-- Pertanyaan -->
+                    <h3 id="quizQuestionText" class="text-base sm:text-lg font-display font-bold text-slate-800 leading-snug"></h3>
+
+                    <!-- Area Jawaban (PG / PGK / Uraian) -->
+                    <div id="quizOptionsArea" class="space-y-2.5"></div>
+
+                    <!-- Kotak Pembahasan -->
+                    <div id="quizFeedbackBox" class="hidden rounded-2xl p-4 text-xs sm:text-sm font-bold border-2"></div>
+
+                    <!-- Tombol Lanjut -->
+                    <div class="flex justify-end pt-1">
+                        <button type="button" id="quizNextBtn" onclick="nextQuestion()" class="hidden btn-kid bg-blue-600 hover:bg-blue-700 text-white font-display font-bold px-6 py-2.5 rounded-2xl text-sm">
+                            Soal Berikutnya →
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Layar Hasil & Sertifikat -->
+            <div id="quizResultScreen" class="hidden space-y-4">
+                <div id="certificateCard" class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-amber-400 text-center space-y-4 relative overflow-hidden">
+                    <div class="text-5xl sm:text-6xl">🏆</div>
+                    <span class="inline-block bg-amber-100 text-amber-800 text-xs font-extrabold px-4 py-1 rounded-full uppercase tracking-wider">
+                        Sertifikat Prestasi Pendidikan Pancasila
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-display font-bold text-slate-800">Hebat Sekali, <span id="certName" class="text-orange-600">Sahabat Pancasila</span>!</h2>
+                    <p id="certMessage" class="text-sm sm:text-base text-slate-600 font-semibold max-w-lg mx-auto"></p>
+
+                    <div class="inline-flex items-center gap-6 bg-amber-50 border-2 border-amber-200 px-6 py-4 rounded-3xl">
+                        <div>
+                            <p class="text-xs font-bold text-slate-500">Nilai Akhir</p>
+                            <p id="certScore" class="text-3xl font-display font-bold text-blue-600">100</p>
+                        </div>
+                        <div class="w-px h-10 bg-amber-300"></div>
+                        <div>
+                            <p class="text-xs font-bold text-slate-500">Jawaban Benar</p>
+                            <p id="certCorrect" class="text-2xl font-display font-bold text-emerald-600">30 / 30</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap justify-center gap-3 pt-3 no-print">
+                        <button type="button" onclick="window.print()" class="btn-kid bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold px-5 py-2.5 rounded-2xl text-sm">
+                            🖨️ Cetak Sertifikat
+                        </button>
+                        <button type="button" onclick="backToQuizMenu()" class="btn-kid bg-blue-600 hover:bg-blue-700 text-white font-display font-bold px-5 py-2.5 rounded-2xl text-sm">
+                            🔄 Coba Paket Lain
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-4 text-xs font-bold text-slate-500">
+        Media Pembelajaran Interaktif Pendidikan Pancasila Kelas IV SD • Muatan Lokal Kota Cirebon & Nusantara
+    </footer>
+
+    <!-- ================= JAVASCRIPT LENGKAP ================= -->
+    <script>
+        // ==================== 1. STATE & EFEK SUARA (WEB AUDIO API) ====================
+        let totalStars = 0;
+        let soundEnabled = true;
+        let audioCtx = null;
+        let idCardClaimed = false;
+        let completedScenarios = new Set();
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+        }
+
+        function playTone(freq, duration, type = 'sine', vol = 0.12, delay = 0) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime + delay;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                gain.gain.setValueAtTime(vol, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + duration);
+            } catch (e) {}
+        }
+
+        function playSound(kind) {
+            if (!soundEnabled) return;
+            if (kind === 'click') {
+                playTone(540, 0.08, 'triangle', 0.09);
+            } else if (kind === 'correct') {
+                playTone(523, 0.12, 'sine', 0.14, 0);
+                playTone(659, 0.12, 'sine', 0.14, 0.1);
+                playTone(784, 0.2, 'sine', 0.15, 0.2);
+            } else if (kind === 'wrong') {
+                playTone(260, 0.16, 'sawtooth', 0.08, 0);
+                playTone(210, 0.22, 'sawtooth', 0.08, 0.14);
+            } else if (kind === 'win') {
+                [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.2, 'triangle', 0.14, i * 0.11));
+            }
+        }
+
+        function toggleSoundFx() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔔' : '🔕';
+            if (soundEnabled) playSound('click');
+        }
+
+        function addStars(amount) {
+            totalStars += amount;
+            document.getElementById('starCount').textContent = totalStars;
+        }
+
+        // ==================== 1B. MESIN BACA MATERI (TTS 5 TEKNIK KHUSUS) ====================
+        let ttsActiveBtn = null;
+        let ttsChunks = [];
+        let ttsChunkIndex = 0;
+        let ttsSessionId = 0;
+        let ttsFallbackTimer = null;
+        let ttsIndonesianVoice = null;
+        let ttsForceHtml5 = false;
+        window.__activeUtterance = null; // Teknik 4: Anti-GC (simpan di memori global)
+
+        // Teknik 4: Muat daftar suara secara asinkron & prioritaskan suara asli id-ID terbaik
+        function loadBestIndonesianVoice() {
+            if (!('speechSynthesis' in window)) return null;
+            try {
+                const voices = window.speechSynthesis.getVoices() || [];
+                if (!voices.length) return null;
+                const preferred = voices.find(v => /google bahasa indonesia|damayanti/i.test(v.name));
+                if (preferred) return preferred;
+                const exactId = voices.find(v => v.lang && v.lang.toLowerCase() === 'id-id');
+                if (exactId) return exactId;
+                const anyId = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('id'));
+                return anyId || null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        if ('speechSynthesis' in window) {
+            ttsIndonesianVoice = loadBestIndonesianVoice();
+            window.speechSynthesis.onvoiceschanged = function() {
+                ttsIndonesianVoice = loadBestIndonesianVoice();
+            };
+        }
+
+        // Teknik 2: Bersihkan emoji & potong kalimat otomatis maksimal 160 karakter
+        function splitTextForTTS(rawText, maxLen = 160) {
+            const cleaned = String(rawText || '')
+                .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+            if (!cleaned) return [];
+
+            const sentences = cleaned.match(/[^.!?]+[.!?]*/g) || [cleaned];
+            const chunks = [];
+            sentences.forEach(s => {
+                let part = s.trim();
+                while (part.length > maxLen) {
+                    let cut = part.lastIndexOf(',', maxLen);
+                    if (cut < maxLen * 0.45) cut = part.lastIndexOf(' ', maxLen);
+                    if (cut <= 0) cut = maxLen;
+                    chunks.push(part.slice(0, cut + 1).trim());
+                    part = part.slice(cut + 1).trim();
+                }
+                if (part) chunks.push(part);
+            });
+            return chunks;
+        }
+
+        // Teknik 5: Ubah ikon & warna tombol saja tanpa mereset halaman
+        function resetTtsButtonUI(btn) {
+            if (!btn) return;
+            btn.classList.remove('tts-speaking');
+            btn.textContent = btn.getAttribute('data-label') || '🔊 Bacakan';
+        }
+
+        function setTtsButtonActiveUI(btn) {
+            if (!btn) return;
+            btn.classList.add('tts-speaking');
+            btn.textContent = '⏹️ Hentikan';
+        }
+
+        function stopTTS() {
+            ttsSessionId++;
+            clearTimeout(ttsFallbackTimer);
+            ttsFallbackTimer = null;
+            window.__activeUtterance = null;
+
+            if ('speechSynthesis' in window) {
+                try { window.speechSynthesis.cancel(); } catch (e) {}
+            }
+
+            const audioEl = document.getElementById('ttsAudioPlayer');
+            if (audioEl) {
+                try {
+                    audioEl.onended = null;
+                    audioEl.onerror = null;
+                    audioEl.pause();
+                    audioEl.removeAttribute('src');
+                    audioEl.load();
+                } catch (e) {}
+            }
+
+            resetTtsButtonUI(ttsActiveBtn);
+            ttsActiveBtn = null;
+            ttsChunks = [];
+            ttsChunkIndex = 0;
+        }
+
+        // Teknik 1: Mode Cadangan Otomatis lewat HTML5 <audio> standar (tanpa error)
+        function playHtml5AudioChunk(sessionId) {
+            if (sessionId !== ttsSessionId) return;
+            if (ttsChunkIndex >= ttsChunks.length) {
+                stopTTS();
+                return;
+            }
+            const audioEl = document.getElementById('ttsAudioPlayer');
+            if (!audioEl) {
+                stopTTS();
+                return;
+            }
+
+            const chunkText = ttsChunks[ttsChunkIndex];
+            const ttsUrl = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=id&q=' + encodeURIComponent(chunkText);
+
+            audioEl.onended = function() {
+                if (sessionId !== ttsSessionId) return;
+                ttsChunkIndex++;
+                playHtml5AudioChunk(sessionId);
+            };
+            audioEl.onerror = function() {
+                if (sessionId !== ttsSessionId) return;
+                ttsChunkIndex++;
+                if (ttsChunkIndex < ttsChunks.length) {
+                    playHtml5AudioChunk(sessionId);
+                } else {
+                    stopTTS();
+                }
+            };
+
+            try {
+                audioEl.src = ttsUrl;
+                const playPromise = audioEl.play();
+                if (playPromise && typeof playPromise.catch === 'function') {
+                    playPromise.catch(() => {
+                        if (sessionId === ttsSessionId) stopTTS();
+                    });
+                }
+            } catch (e) {
+                if (sessionId === ttsSessionId) stopTTS();
+            }
+        }
+
+        function speakNextChunk(sessionId) {
+            if (sessionId !== ttsSessionId) return;
+            if (ttsChunkIndex >= ttsChunks.length) {
+                stopTTS();
+                return;
+            }
+
+            if (ttsForceHtml5 || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+                playHtml5AudioChunk(sessionId);
+                return;
+            }
+
+            const chunkText = ttsChunks[ttsChunkIndex];
+            const utter = new SpeechSynthesisUtterance(chunkText);
+            window.__activeUtterance = utter;
+
+            if (!ttsIndonesianVoice) ttsIndonesianVoice = loadBestIndonesianVoice();
+            if (ttsIndonesianVoice) utter.voice = ttsIndonesianVoice;
+            utter.lang = 'id-ID';
+            utter.rate = 0.96;
+            utter.pitch = 1.02;
+            utter.volume = 1.0;
+
+            let started = false;
+            clearTimeout(ttsFallbackTimer);
+
+            // Watchdog 1,2 detik: otomatis pindah ke HTML5 Audio jika Web Speech gagal berbunyi
+            ttsFallbackTimer = setTimeout(() => {
+                if (sessionId !== ttsSessionId || started) return;
+                ttsForceHtml5 = true;
+                try { window.speechSynthesis.cancel(); } catch (e) {}
+                window.__activeUtterance = null;
+                playHtml5AudioChunk(sessionId);
+            }, 1200);
+
+            utter.onstart = function() {
+                if (sessionId !== ttsSessionId) return;
+                started = true;
+                clearTimeout(ttsFallbackTimer);
+            };
+            utter.onend = function() {
+                if (sessionId !== ttsSessionId) return;
+                clearTimeout(ttsFallbackTimer);
+                window.__activeUtterance = null;
+                ttsChunkIndex++;
+                speakNextChunk(sessionId);
+            };
+            utter.onerror = function() {
+                if (sessionId !== ttsSessionId) return;
+                clearTimeout(ttsFallbackTimer);
+                window.__activeUtterance = null;
+                if (!started) {
+                    ttsForceHtml5 = true;
+                    playHtml5AudioChunk(sessionId);
+                } else {
+                    stopTTS();
+                }
+            };
+
+            try {
+                window.speechSynthesis.speak(utter);
+            } catch (e) {
+                clearTimeout(ttsFallbackTimer);
+                ttsForceHtml5 = true;
+                playHtml5AudioChunk(sessionId);
+            }
+        }
+
+        // Teknik 3: Dipicu langsung dari ketukan pengguna
+        function toggleTTS(btn, textOrFn) {
+            if (ttsActiveBtn === btn) {
+                stopTTS();
+                return;
+            }
+            stopTTS();
+            const text = typeof textOrFn === 'function' ? textOrFn() : textOrFn;
+            const chunks = splitTextForTTS(text, 160);
+            if (!chunks.length) return;
+
+            ttsSessionId++;
+            const currentSession = ttsSessionId;
+            ttsActiveBtn = btn;
+            ttsChunks = chunks;
+            ttsChunkIndex = 0;
+            setTtsButtonActiveUI(btn);
+
+            const audioEl = document.getElementById('ttsAudioPlayer');
+            if (audioEl) {
+                try { audioEl.load(); } catch (e) {}
+            }
+            speakNextChunk(currentSession);
+        }
+
+        function readBab1IntroText() {
+            const nama = document.getElementById('introNama')?.textContent || 'Sahabat Pancasila';
+            const daerah = document.getElementById('introDaerah')?.textContent || 'Kota Cirebon';
+            return `Cara murid baru memperkenalkan diri dengan sopan. Selamat pagi teman-teman! Perkenalkan nama saya ${nama}, saya pindahan dari ${daerah}. Senang sekali bisa belajar bersama kalian!`;
+        }
+
+        function getCurrentQuizSpeechText() {
+            const q = activeQuestions[qIdx];
+            if (!q) return '';
+            const stimEl = document.getElementById('quizStimulusBox');
+            const stimText = (stimEl && !stimEl.classList.contains('hidden')) ? stimEl.innerText : '';
+            let full = `Soal nomor ${q.no}. `;
+            if (stimText) full += stimText + '. ';
+            full += q.q;
+            return full;
+        }
+
+        // ==================== 2. EFEK KONFETI ====================
+        function launchConfetti() {
+            const canvas = document.getElementById('confettiCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const colors = ['#F59E0B', '#EF4444', '#10B981', '#3B82F6', '#8B5CF6', '#EC4899'];
+            const pieces = Array.from({ length: 85 }, () => ({
+                x: Math.random() * canvas.width,
+                y: -20 - Math.random() * 120,
+                r: 5 + Math.random() * 6,
+                vx: (Math.random() - 0.5) * 4,
+                vy: 3 + Math.random() * 4,
+                rot: Math.random() * 360,
+                vr: (Math.random() - 0.5) * 10,
+                color: colors[Math.floor(Math.random() * colors.length)]
+            }));
+
+            let frame = 0;
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rot += p.vr;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot * Math.PI / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 0.6);
+                    ctx.restore();
+                });
+                frame++;
+                if (frame < 120) requestAnimationFrame(draw);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            draw();
+        }
+
+        // ==================== 3. NAVIGASI TAB ====================
+        function switchTab(tabId) {
+            stopTTS();
+            playSound('click');
+            document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+            const target = document.getElementById('tab-' + tabId);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const active = btn.getAttribute('data-tab') === tabId;
+                if (active) {
+                    btn.className = 'nav-btn shrink-0 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold border-2 transition bg-orange-500 text-white border-orange-600 shadow';
+                } else {
+                    btn.className = 'nav-btn shrink-0 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold border-2 transition bg-amber-50 hover:bg-amber-100 text-slate-700 border-amber-200';
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==================== 4. LOGIKA BAB 1 (KARTU IDENTITAS) ====================
+        function updateIdCard() {
+            const nama = document.getElementById('inputNama').value.trim() || 'Sahabat Pancasila';
+            const daerah = document.getElementById('inputDaerah').value.trim() || 'Kota Cirebon';
+            const suku = document.getElementById('inputSuku').value.trim() || 'Cirebon';
+            const hobi = document.getElementById('inputHobi').value.trim() || 'Belajar & Bermain';
+
+            document.getElementById('cardNama').textContent = nama;
+            document.getElementById('cardDaerah').textContent = daerah;
+            document.getElementById('cardSuku').textContent = suku;
+            document.getElementById('cardHobi').textContent = hobi;
+            document.getElementById('introNama').textContent = nama;
+            document.getElementById('introDaerah').textContent = daerah;
+            document.getElementById('certName').textContent = nama;
+        }
+
+        function setAvatar(emoji) {
+            playSound('click');
+            document.getElementById('cardAvatar').textContent = emoji;
+        }
+
+        function claimIdCardStar() {
+            updateIdCard();
+            const msg = document.getElementById('idCardMsg');
+            msg.classList.remove('hidden');
+            if (!idCardClaimed) {
+                idCardClaimed = true;
+                addStars(3);
+                playSound('correct');
+                launchConfetti();
+                msg.textContent = '🎉 Keren! Kartu Identitasmu tersimpan dan kamu mendapat +3 Bintang!';
+            } else {
+                playSound('click');
+                msg.textContent = '✅ Kartu Identitasmu sudah diperbarui!';
+            }
+        }
+
+        // ==================== 5. LOGIKA BAB 2 (PAKAIAN ADAT & GAME PILAH KARTU) ====================
+        const adatData = [
+            { img: 'IMG/batik_mega_mendung.jpg', fallback: 'https://placehold.co/320x240/E0F2FE/0369A1?text=Batik+Mega+Mendung', title: 'Batik Mega Mendung', suku: 'Suku Cirebon', daerah: 'Jawa Barat', color: 'bg-sky-50 border-sky-200 text-sky-900' },
+            { img: 'IMG/bundo_kanduang.jpg', fallback: 'https://placehold.co/320x240/FEF3C7/92400E?text=Bundo+Kanduang', title: 'Bundo Kanduang', suku: 'Suku Minangkabau', daerah: 'Sumatera Barat', color: 'bg-amber-50 border-amber-200 text-amber-900' },
+            { img: 'IMG/payas_agung.jpg', fallback: 'https://placehold.co/320x240/FFE4E6/9F1239?text=Payas+Agung', title: 'Payas Agung', suku: 'Suku Bali', daerah: 'Bali', color: 'bg-rose-50 border-rose-200 text-rose-900' },
+            { img: 'IMG/pakaian_papua.jpg', fallback: 'https://placehold.co/320x240/D1FAE5/065F46?text=Pakaian+Papua', title: 'Rok Rumbai & Mahkota', suku: 'Suku Papua', daerah: 'Papua', color: 'bg-emerald-50 border-emerald-200 text-emerald-900' }
+        ];
+
+        function renderAdatCards() {
+            const grid = document.getElementById('adatCardsGrid');
+            grid.innerHTML = adatData.map((item, i) => `
+                <button type="button" onclick="revealAdat(${i})" id="adatCard-${i}" class="btn-kid text-center p-3 rounded-2xl border-2 ${item.color} space-y-2 transition flex flex-col items-center">
+                    <img
+                        src="${item.img}"
+                        alt="${item.title}"
+                        onerror="this.onerror=null; this.src='${item.fallback}';"
+                        class="w-full h-28 sm:h-32 object-cover rounded-xl border border-white/80 bg-white shadow-sm"
+                    >
+                    <h4 class="font-display font-bold text-sm leading-tight">${item.title}</h4>
+                    <p id="adatReveal-${i}" class="w-full text-xs font-extrabold bg-white/80 rounded-xl py-1 px-2 text-slate-600">👆 Klik lihat suku</p>
+                </button>
+            `).join('');
+        }
+
+        function revealAdat(i) {
+            playSound('correct');
+            const item = adatData[i];
+            const el = document.getElementById('adatReveal-' + i);
+            el.innerHTML = `<span class="text-orange-700">${item.suku}</span><br><span class="text-[11px] text-slate-500">(${item.daerah})</span>`;
+        }
+
+        // Mini-Game Pilah Kartu (Kisi-Kisi No. 10)
+        const sortCards = [
+            { text: '🗣️ Bahasa Cirebon & Bahasa Batak', type: 'suku', info: 'Bahasa daerah termasuk perbedaan suku/budaya!' },
+            { text: '🎨 Suka warna biru & suka warna hijau', type: 'pribadi', info: 'Warna favorit adalah perbedaan kesukaan pribadi!' },
+            { text: '👘 Memakai Batik Mega Mendung & Bundo Kanduang', type: 'suku', info: 'Pakaian adat merupakan ciri perbedaan suku!' },
+            { text: '⚽ Hobi bermain bola & hobi menggambar', type: 'pribadi', info: 'Hobi adalah perbedaan kesukaan pribadi!' },
+            { text: '🏠 Rumah Keraton Kasepuhan & Rumah Gadang', type: 'suku', info: 'Rumah adat adalah ciri khas suku/budaya daerah!' },
+            { text: '🍦 Suka es krim cokelat & suka es krim stroberi', type: 'pribadi', info: 'Rasa es krim favorit adalah kesukaan pribadi!' }
+        ];
+        let sortIndex = 0;
+
+        function renderSortCard() {
+            const box = document.getElementById('sortGameBox');
+            if (sortIndex >= sortCards.length) {
+                document.getElementById('sortProgress').textContent = 'Selesai! 🎉';
+                box.innerHTML = `
+                    <div class="space-y-3 py-2">
+                        <div class="text-4xl">🏆</div>
+                        <p class="font-display font-bold text-lg text-emerald-700">Hebat! Kamu berhasil memilah semua kartu dengan benar!</p>
+                        <button type="button" onclick="resetSortGame()" class="btn-kid bg-indigo-500 text-white font-display font-bold px-5 py-2 rounded-2xl text-sm">🔄 Main Lagi</button>
+                    </div>
+                `;
+                return;
+            }
+            document.getElementById('sortProgress').textContent = `Kartu ${sortIndex + 1} / ${sortCards.length}`;
+            document.getElementById('sortCardText').textContent = sortCards[sortIndex].text;
+            document.getElementById('sortFeedback').textContent = '';
+        }
+
+        function answerSort(choice) {
+            const card = sortCards[sortIndex];
+            const fb = document.getElementById('sortFeedback');
+            if (choice === card.type) {
+                playSound('correct');
+                addStars(1);
+                fb.className = 'text-xs sm:text-sm font-bold text-emerald-700';
+                fb.textContent = '✅ Benar! ' + card.info;
+                setTimeout(() => {
+                    sortIndex++;
+                    if (sortIndex === sortCards.length) {
+                        playSound('win');
+                        launchConfetti();
+                    }
+                    renderSortCard();
+                }, 900);
+            } else {
+                playSound('wrong');
+                fb.className = 'text-xs sm:text-sm font-bold text-rose-600';
+                fb.textContent = '❌ Coba lagi ya! Pikirkan apakah itu ciri suku daerah atau sekadar hobi/selera pribadi.';
+            }
+        }
+
+        function resetSortGame() {
+            sortIndex = 0;
+            const box = document.getElementById('sortGameBox');
+            box.innerHTML = `
+                <p id="sortCardText" class="font-display font-bold text-lg sm:text-xl text-indigo-950 min-h-[3.5rem] flex items-center justify-center"></p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg mx-auto">
+                    <button type="button" onclick="answerSort('suku')" class="btn-kid bg-orange-500 hover:bg-orange-600 text-white font-display font-bold py-3 px-4 rounded-2xl text-sm">🏮 Perbedaan Suku / Budaya</button>
+                    <button type="button" onclick="answerSort('pribadi')" class="btn-kid bg-sky-500 hover:bg-sky-600 text-white font-display font-bold py-3 px-4 rounded-2xl text-sm">🎨 Perbedaan Kesukaan Pribadi</button>
+                </div>
+                <div id="sortFeedback" class="text-xs sm:text-sm font-bold min-h-[1.5rem]"></div>
+            `;
+            renderSortCard();
+        }
+
+        // ==================== 6. LOGIKA BAB 3 (SIMULASI TOLERANSI) ====================
+        const scenarios = [
+            {
+                id: 1,
+                tag: 'Kisi-Kisi No. 18 • Toleransi Beragama',
+                story: 'Made (beragama Hindu) sedang merayakan Hari Raya Nyepi dan berdiam diri dengan tenang di rumah. Sebagai tetangga di Kota Cirebon, apa sikap terbaikmu?',
+                options: [
+                    { text: 'Menjaga ketenangan di sekitar rumah Made dan mengucapkan selamat Hari Raya.', correct: true, fb: 'Tepat sekali! Menjaga ketenangan saat teman beribadah adalah wujud toleransi beragama.' },
+                    { text: 'Menyalakan musik keras-keras di depan rumah Made.', correct: false, fb: 'Kurang tepat, itu dapat mengganggu kekhusyukan ibadah teman kita.' }
+                ]
+            },
+            {
+                id: 2,
+                tag: 'Kisi-Kisi No. 17 • Merawat Tradisi Lokal Cirebon',
+                story: 'Di lingkunganmu, tradisi Tari Topeng Cirebon mulai jarang diminati anak-anak muda. Bagaimana cara tepat untuk merawatnya?',
+                options: [
+                    { text: 'Ikut belajar menari di sanggar seni atau menonton pertunjukan seni daerah dengan bangga.', correct: true, fb: 'Benar! Mempelajari dan mencintai budaya lokal membuat tradisi tetap lestari.' },
+                    { text: 'Membiarkannya saja karena sudah dianggap kuno.', correct: false, fb: 'Kalau dibiarkan, budaya kebanggaan daerah kita bisa punah.' }
+                ]
+            },
+            {
+                id: 3,
+                tag: 'Kisi-Kisi No. 19 & 28 • Menghadapi Ejekan & Beda Pendapat',
+                story: 'Saat diskusi kelas, ada teman yang mengejek logat bahasa daerah murid pindahan dari Sumatra. Apa tindakan yang paling tepat?',
+                options: [
+                    { text: 'Menegur teman yang mengejek dengan sopan dan mengajak tetap berteman rukun.', correct: true, fb: 'Hebat! Menegur dengan sopan dan membela teman yang diejek mencerminkan sikap toleran.' },
+                    { text: 'Ikut menertawakan agar terlihat lucu.', correct: false, fb: 'Mengejek logat daerah dapat menyakiti hati teman dan merusak persatuan.' }
+                ]
+            },
+            {
+                id: 4,
+                tag: 'Kisi-Kisi No. 20 • Rencana Kegiatan Kelas Beragam',
+                story: 'Kelas IV ingin mengadakan pentas seni budaya. Rencana mana yang paling mencerminkan sikap toleransi?',
+                options: [
+                    { text: 'Menampilkan beragam tarian dan pakaian adat dari berbagai daerah teman-teman di kelas.', correct: true, fb: 'Mantap! Semua budaya teman dihargai dan ditampilkan bersama secara adil.' },
+                    { text: 'Hanya mengizinkan satu suku saja yang boleh tampil di panggung.', correct: false, fb: 'Kurang adil karena tidak menghargai keberagaman suku teman lainnya.' }
+                ]
+            }
+        ];
+
+        function renderScenarios() {
+            const container = document.getElementById('scenarioContainer');
+            container.innerHTML = scenarios.map(s => `
+                <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-emerald-200 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-2.5 py-1 rounded-full">${s.tag}</span>
+                        <button type="button" onclick="toggleTTS(this, '${s.story.replace(/'/g, "\\'")}')" data-label="🔊 Bacakan Kasus" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-1 rounded-xl text-xs font-bold transition">
+                            🔊 Bacakan Kasus
+                        </button>
+                    </div>
+                    <p class="text-sm sm:text-base font-bold text-slate-800">${s.story}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        ${s.options.map((opt, idx) => `
+                            <button type="button" onclick="chooseScenario(${s.id}, ${idx})" class="btn-kid text-left p-3.5 rounded-2xl border-2 border-slate-200 hover:border-emerald-400 bg-slate-50 hover:bg-emerald-50 text-xs sm:text-sm font-bold text-slate-700 transition">
+                                ${opt.text}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="scenFb-${s.id}" class="hidden rounded-2xl p-3 text-xs sm:text-sm font-bold border-2"></div>
+                </div>
+            `).join('');
+        }
+
+        function chooseScenario(id, optIdx) {
+            const sc = scenarios.find(s => s.id === id);
+            const opt = sc.options[optIdx];
+            const fb = document.getElementById('scenFb-' + id);
+            fb.classList.remove('hidden');
+
+            if (opt.correct) {
+                playSound('correct');
+                fb.className = 'rounded-2xl p-3 text-xs sm:text-sm font-bold border-2 bg-emerald-50 border-emerald-300 text-emerald-800';
+                fb.textContent = '✅ ' + opt.fb;
+                if (!completedScenarios.has(id)) {
+                    completedScenarios.add(id);
+                    addStars(2);
+                    const pct = Math.round((completedScenarios.size / scenarios.length) * 100);
+                    document.getElementById('harmonyPercent').textContent = pct + '%';
+                    document.getElementById('harmonyBar').style.width = pct + '%';
+                    if (pct === 100) {
+                        playSound('win');
+                        launchConfetti();
+                    }
+                }
+            } else {
+                playSound('wrong');
+                fb.className = 'rounded-2xl p-3 text-xs sm:text-sm font-bold border-2 bg-rose-50 border-rose-300 text-rose-700';
+                fb.textContent = '❌ ' + opt.fb;
+            }
+        }
+
+        // ==================== 7. BANK SOAL TRYOUT PSAS 30 SOAL (SESUAI KISI-KISI NO. 1–30) ====================
+        const psasBank = [
+            // BAGIAN A: PILIHAN GANDA (No. 1 - 20)
+            { no: 1, type: 'pg', kisi: 'Kisi-Kisi No. 1 • Identitas Diri', stimulus: '🪪 Kartu Pelajar: Nama: Dimas Saputra | Kelas: IV-A | TTL: Cirebon, 12 Mei 2016 | Alamat: Jl. Siliwangi, Kota Cirebon.', q: 'Berdasarkan kartu identitas di atas, manakah yang termasuk unsur identitas diri yang tercantum?', options: ['Nama lengkap, kelas, tempat tanggal lahir, dan alamat', 'Jumlah mainan dan warna tas favorit', 'Harga sepatu dan ukuran baju olahraga', 'Daftar nilai ulangan harian'], ans: 0, exp: 'Kartu identitas murid memuat data resmi seperti nama lengkap, kelas, tempat/tanggal lahir, dan alamat.' },
+            { no: 2, type: 'pg', kisi: 'Kisi-Kisi No. 2 • Identitas Diri', stimulus: 'Raka berasal dari Kota Cirebon (Jawa Barat), sedangkan Budi berasal dari Kota Medan (Sumatera Utara).', q: 'Mengapa identitas diri Raka dan Budi berbeda?', options: ['Karena mereka lahir di daerah, suku, dan lingkungan budaya yang berbeda', 'Karena mereka tidak mau berteman satu sama lain', 'Karena sekolah mereka mewajibkan berbeda nama', 'Karena mereka belajar di kelas yang sama'], ans: 0, exp: 'Perbedaan asal daerah, keluarga, suku, dan budaya membuat identitas diri setiap orang berbeda.' },
+            { no: 3, type: 'pg', kisi: 'Kisi-Kisi No. 3 • Identitas Diri', stimulus: 'Di SDN Kota Cirebon ada 3 murid: Galih (rambut lurus, suka menari Topeng), Nayla (berjilbab, berkacamata), dan Edo (rambut keriting, hobi sepak bola).', q: 'Pernyataan yang paling tepat tentang perbedaan ciri diri ketiga murid tersebut adalah...', options: ['Setiap murid memiliki ciri fisik dan kegemaran yang unik sehingga harus saling menghormati', 'Hanya murid yang berambut lurus yang boleh menjadi ketua kelas', 'Murid yang berbeda hobi tidak boleh bermain bersama', 'Semua murid harus mengubah ciri fisiknya agar seragam'], ans: 0, exp: 'Perbedaan ciri fisik dan hobi adalah keunikan yang harus dihargai agar tercipta kerukunan.' },
+            { no: 4, type: 'pg', kisi: 'Kisi-Kisi No. 4 • Identitas Diri', stimulus: 'Sinta adalah murid baru pindahan dari Bandung yang hari ini pertama kali masuk ke kelas IV di Kota Cirebon.', q: 'Bagaimana cara memperkenalkan diri yang paling tepat dan sopan dilakukan Sinta?', options: ['Mengucapkan salam, tersenyum, menyebutkan nama dan asal daerah dengan suara ramah', 'Berteriak keras agar semua teman takut kepadanya', 'Diam saja dan menolak menjawab saat ditanya guru', 'Menyombongkan kekayaan keluarganya di depan kelas'], ans: 0, exp: 'Perkenalan yang baik dimulai dengan salam, senyum, dan menyebut nama serta asal daerah secara sopan.' },
+            { no: 5, type: 'pg', kisi: 'Kisi-Kisi No. 5 • Identitas Diri', stimulus: '📊 Tabel Data: (1) Dika — Asal: Cirebon, Bahasa: Cirebon, Makanan: Empal Gentong. (2) Sari — Asal: Padang, Bahasa: Minang, Makanan: Rendang.', q: 'Berdasarkan tabel data tersebut, perbedaan identitas diri Dika dan Sari tampak pada...', options: ['Asal daerah, bahasa daerah, dan makanan khasnya', 'Nama sekolah dan seragam hari Senin', 'Jumlah mata pelajaran kelas IV', 'Warna bendera negara Indonesia'], ans: 0, exp: 'Tabel dengan jelas membedakan asal daerah, bahasa daerah, dan makanan khas kedua murid.' },
+            { no: 6, type: 'pg', kisi: 'Kisi-Kisi No. 6 • Perbedaan Suku', stimulus: '👘 Ilustrasi pakaian adat: Kebaya dan kain batik bermotif awan biru bergradasi (Batik Mega Mendung).', q: 'Pakaian adat dengan motif Batik Mega Mendung tersebut berasal dari suku...', options: ['Suku Cirebon', 'Suku Asmat', 'Suku Dayak', 'Suku Bugis'], ans: 0, exp: 'Batik Mega Mendung adalah warisan budaya khas kebanggaan Suku Cirebon, Jawa Barat.' },
+            { no: 7, type: 'pg', kisi: 'Kisi-Kisi No. 7 • Perbedaan Suku', stimulus: 'Di kampung Cirebon, warga Suku Cirebon berbicara dengan logat Cirebon, sedangkan tetangganya dari Suku Batak berbicara dengan logat tegas khas Batak saat kerja bakti bersama.', q: 'Perbedaan suku yang ditunjukkan dalam ilustrasi kegiatan warga tersebut adalah perbedaan...', options: ['Bahasa daerah dan logat bicara', 'Tujuan membersihkan selokan', 'Alat kebersihan seperti sapu', 'Waktu terbitnya matahari'], ans: 0, exp: 'Bahasa daerah dan logat bicara merupakan salah satu ciri pembeda antar suku.' },
+            { no: 8, type: 'pg', kisi: 'Kisi-Kisi No. 8 • Perbedaan Suku', stimulus: 'Ibu Rina yang berasal dari Suku Cirebon sedang memasak hidangan daging sapi berkuah santan gurih di dalam gentong tanah liat menggunakan kayu bakar.', q: 'Makanan khas daerah Cirebon yang sedang dimasak Ibu Rina adalah...', options: ['Empal Gentong', 'Papeda', 'Gudeg', 'Pempek'], ans: 0, exp: 'Empal Gentong adalah kuliner khas Cirebon yang dimasak dalam gentong tanah liat.' },
+            { no: 9, type: 'pg', kisi: 'Kisi-Kisi No. 9 • Perbedaan Suku', stimulus: 'Keluarga Pak Ahmad (Cirebon) terbiasa makan Nasi Jamblang beralas daun jati, sedangkan Keluarga Pak Anwar (Minang) memiliki tradisi Makan Bajamba duduk bersila bersama.', q: 'Perbandingan yang tepat tentang kebiasaan makan kedua keluarga tersebut adalah...', options: ['Keduanya memiliki tradisi makan khas suku masing-masing yang sama-sama patut dihargai', 'Kebiasaan makan daun jati lebih baik daripada makan bersama', 'Tradisi Makan Bajamba tidak boleh dilakukan di Cirebon', 'Kedua keluarga harus meninggalkan makanan daerahnya'], ans: 0, exp: 'Setiap suku memiliki tradisi kuliner yang unik dan semuanya merupakan kekayaan budaya Indonesia.' },
+            { no: 10, type: 'pg', kisi: 'Kisi-Kisi No. 10 • Perbedaan Suku', stimulus: 'Perhatikan pasangan perbedaan berikut: (1) Bahasa Cirebon & Bahasa Sunda, (2) Suka warna merah & suka warna biru, (3) Hobi melukis & hobi berenang.', q: 'Manakah yang termasuk perbedaan suku/budaya (bukan sekadar kesukaan pribadi)?', options: ['Pasangan (1) Bahasa Cirebon & Bahasa Sunda', 'Pasangan (2) Suka warna merah & biru', 'Pasangan (3) Hobi melukis & berenang', 'Semua pasangan adalah kesukaan pribadi'], ans: 0, exp: 'Bahasa daerah adalah ciri perbedaan suku, sedangkan warna favorit dan hobi adalah kesukaan pribadi.' },
+            { no: 11, type: 'pg', kisi: 'Kisi-Kisi No. 11 • Perbedaan Suku', stimulus: 'Warga RT 03 terdiri dari Suku Cirebon, Jawa, Sunda, dan Minang. Minggu ini diadakan gotong royong membersihkan lingkungan.', q: 'Tindakan yang mencerminkan sikap menghargai perbedaan suku di RT tersebut adalah...', options: ['Bekerja sama dengan rukun tanpa membeda-bedakan asal suku tetangga', 'Hanya mau bekerja sama dengan warga yang sesuku saja', 'Mengejek tetangga yang berbeda logat bicara', 'Tidak ikut kerja bakti karena ketua RT berbeda suku'], ans: 0, exp: 'Gotong royong tanpa membeda-bedakan suku memperkuat persatuan lingkungan.' },
+            { no: 12, type: 'pg', kisi: 'Kisi-Kisi No. 12 • Merawat Budaya', stimulus: '🎭 Ilustrasi penari khas Cirebon memakai topeng kayu berkarakter (Panji, Samba, Kelana) diiringi gamelan.', q: 'Nama tarian daerah khas Kota Cirebon tersebut adalah...', options: ['Tari Topeng Cirebon', 'Tari Kecak', 'Tari Saman', 'Tari Piring'], ans: 0, exp: 'Tari Topeng adalah seni tari tradisional yang sangat terkenal dari Kota Cirebon.' },
+            { no: 13, type: 'pg', kisi: 'Kisi-Kisi No. 13 • Merawat Budaya', stimulus: '🍲 Gambar sepiring Nasi Jamblang dengan bungkus daun jati dan semangkuk Empal Gentong khas Cirebon.', q: 'Mengapa makanan khas Cirebon tersebut merupakan bagian dari keberagaman budaya Indonesia?', options: ['Karena resep dan cara penyajiannya diwariskan turun-temurun sebagai ciri khas daerah Cirebon', 'Karena makanan tersebut hanya boleh dimakan di luar negeri', 'Karena harganya selalu lebih mahal dari makanan lain', 'Karena dibuat oleh pabrik modern'], ans: 0, exp: 'Kuliner tradisional mencerminkan kekayaan warisan budaya lokal tiap daerah di Indonesia.' },
+            { no: 14, type: 'pg', kisi: 'Kisi-Kisi No. 14 • Merawat Budaya', stimulus: '🔥 Ilustrasi upacara adat pembakaran jenazah masyarakat Hindu yang meriah dengan menara bade.', q: 'Upacara adat Ngaben tersebut berasal dari daerah...', options: ['Bali', 'Aceh', 'Papua', 'Kalimantan Selatan'], ans: 0, exp: 'Upacara Ngaben adalah tradisi adat terkenal dari Provinsi Bali.' },
+            { no: 15, type: 'pg', kisi: 'Kisi-Kisi No. 15 • Merawat Budaya', stimulus: '📊 Tabel Budaya: Aceh (Tari Saman), Sumatera Barat (Tari Piring), Bali (Tari Kecak), Cirebon (Tari Topeng).', q: 'Berdasarkan tabel budaya antardaerah tersebut, pasangan daerah dan tarian khas yang tepat adalah...', options: ['Sumatera Barat dengan Tari Piring', 'Aceh dengan Tari Topeng', 'Bali dengan Tari Saman', 'Cirebon dengan Tari Kecak'], ans: 0, exp: 'Tari Piring berasal dari Sumatera Barat, Tari Saman dari Aceh, Tari Kecak dari Bali, dan Tari Topeng dari Cirebon.' },
+            { no: 16, type: 'pg', kisi: 'Kisi-Kisi No. 16 • Merawat Budaya', stimulus: 'Di Kota Cirebon, kelompok warga di Keraton rutin menggelar tradisi Panjang Jimat, sementara warga di pesisir menggelar tradisi Nadran (sedekah laut).', q: 'Analisis yang tepat mengenai kondisi warga Kota Cirebon tersebut adalah...', options: ['Kota Cirebon memiliki keberagaman tradisi lokal yang hidup berdampingan dengan harmonis', 'Salah satu tradisi harus dihapus agar hanya ada satu budaya', 'Warga pesisir dan keraton tidak boleh saling mengunjungi', 'Kota Cirebon tidak memiliki budaya asli'], ans: 0, exp: 'Beragamnya tradisi seperti Panjang Jimat dan Nadran menunjukkan kayanya budaya Kota Cirebon.' },
+            { no: 17, type: 'pg', kisi: 'Kisi-Kisi No. 17 • Merawat Budaya', stimulus: 'Permainan tradisional dan kesenian lokal Cirebon mulai jarang dimainkan anak-anak karena terlalu sibuk bermain gawai.', q: 'Cara merawat tradisi lokal tersebut yang paling tepat adalah...', options: ['Mengajak teman-teman berlatih seni daerah dan memainkan permainan tradisional bersama', 'Membiarkannya punah karena dianggap ketinggalan zaman', 'Melarang sekolah mengadakan ekstrakurikuler seni daerah', 'Hanya menyukai budaya dari negara lain'], ans: 0, exp: 'Mempraktikkan langsung kesenian dan permainan lokal adalah cara terbaik merawat budaya.' },
+            { no: 18, type: 'pg', kisi: 'Kisi-Kisi No. 18 • Sikap Toleransi', stimulus: 'Yohanes beragama Kristen dan sedang merayakan Hari Natal. Temannya, Ali, yang beragama Islam datang mengucapkan selamat dengan ramah.', q: 'Sikap yang ditunjukkan oleh Ali merupakan contoh...', options: ['Toleransi antarumat beragama', 'Sikap acuh tak acuh', 'Sikap memaksakan kehendak', 'Persaingan antar teman'], ans: 0, exp: 'Menghormati teman yang merayakan hari raya agamanya adalah wujud nyata toleransi.' },
+            { no: 19, type: 'pg', kisi: 'Kisi-Kisi No. 19 • Sikap Toleransi', stimulus: 'Dalam kerja kelompok, terjadi perbedaan pendapat saat memilih tarian daerah untuk lomba karena anggota kelompok berasal dari suku berbeda.', q: 'Sikap toleransi yang tepat untuk menyelesaikan perbedaan pendapat tersebut adalah...', options: ['Bermusyawarah dengan tenang untuk mencari keputusan bersama yang adil', 'Memaksa semua anggota mengikuti keinginan kita sendiri', 'Keluar dari kelompok sambil marah-marah', 'Mengejek tarian daerah usulan teman lain'], ans: 0, exp: 'Musyawarah adalah cara bijak dan toleran dalam menyelesaikan perbedaan pendapat.' },
+            { no: 20, type: 'pg', kisi: 'Kisi-Kisi No. 20 • Sikap Toleransi', stimulus: 'Kelas IV sedang menyusun rencana perayaan Hari Kemerdekaan di sekolah.', q: 'Rencana kegiatan mana yang paling mencerminkan sikap toleransi terhadap keberagaman?', options: ['Mengadakan pawai pakaian adat dari berbagai suku di Indonesia agar semua murid bisa berpartisipasi', 'Mewajibkan seluruh murid memakai pakaian adat satu suku saja', 'Melarang murid pindahan ikut lomba kelas', 'Memisahkan tempat duduk murid berdasarkan asal daerahnya'], ans: 0, exp: 'Pawai pakaian adat beragam suku memberi ruang yang adil bagi semua keberagaman.' },
+
+            // BAGIAN B: PILIHAN GANDA KOMPLEKS / CEKLIS GANDA (No. 21 - 25)
+            { no: 21, type: 'pgk', kisi: 'Kisi-Kisi No. 21 • Pilihan Ganda Kompleks', stimulus: 'Tiga warga kampung di Cirebon berkumpul: Pak Udin berbahasa Cirebon memakai Batik Mega Mendung, Pak Togar berbahasa Batak memakai kain Ulos, dan Ibu Wayan berbahasa Bali memakai kebaya Bali.', q: 'Pilih LEBIH DARI SATU ciri yang menunjukkan perbedaan suku dari ilustrasi di atas!', options: ['Bahasa daerah yang digunakan sehari-hari', 'Pakaian adat yang dikenakan masing-masing warga', 'Sama-sama tinggal di negara Indonesia', 'Sama-sama bernapas menghirup udara'], ans: [0, 1], exp: 'Bahasa daerah dan pakaian adat adalah ciri nyata yang menunjukkan perbedaan suku.' },
+            { no: 22, type: 'pgk', kisi: 'Kisi-Kisi No. 22 • Pilihan Ganda Kompleks', stimulus: 'Berikut beberapa kegiatan warga di Kota Cirebon.', q: 'Pilih LEBIH DARI SATU kegiatan yang termasuk cara merawat budaya daerah!', options: ['Mengikuti sanggar belajar Tari Topeng Cirebon', 'Mengadakan Festival Gong Sekaten dan pameran Batik Mega Mendung', 'Mengejek teman yang berbicara bahasa daerah', 'Mengenalkan kuliner Empal Gentong dan Nasi Jamblang kepada tamu'], ans: [0, 1, 3], exp: 'Belajar tari daerah, menggelar festival budaya, dan mengenalkan kuliner khas adalah cara merawat budaya.' },
+            { no: 23, type: 'pgk', kisi: 'Kisi-Kisi No. 23 • Pilihan Ganda Kompleks', stimulus: 'Perhatikan daftar sikap sehari-hari di lingkungan sekolah dan rumah berikut.', q: 'Pilih LEBIH DARI SATU sikap yang termasuk toleransi!', options: ['Menghormati teman yang sedang menjalankan ibadah agamanya', 'Berteman dengan siapa saja tanpa membeda-bedakan suku', 'Menertawakan logat bicara murid baru dari daerah lain', 'Mendengarkan pendapat teman dengan sopan saat berdiskusi'], ans: [0, 1, 3], exp: 'Menghormati ibadah, berteman tanpa pilih-pilih suku, dan menghargai pendapat adalah wujud toleransi.' },
+            { no: 24, type: 'pgk', kisi: 'Kisi-Kisi No. 24 • Pilihan Ganda Kompleks', stimulus: 'Bacalah beberapa pernyataan tentang identitas diri berikut ini.', q: 'Pilih LEBIH DARI SATU pernyataan yang TEPAT tentang identitas diri!', options: ['Identitas diri membedakan seseorang dengan orang lain, seperti nama dan asal daerah', 'Setiap murid memiliki keunikan identitas diri yang harus disyukuri', 'Perbedaan identitas diri membuat kita tidak boleh saling menolong', 'Kartu identitas pelajar berguna untuk mengenali data diri seorang murid'], ans: [0, 1, 3], exp: 'Identitas diri adalah ciri unik tiap orang yang harus disyukuri dan tidak menghalangi kita untuk saling menolong.' },
+            { no: 25, type: 'pgk', kisi: 'Kisi-Kisi No. 25 • Pilihan Ganda Kompleks', stimulus: 'Dua murid kelas IV berselisih karena salah paham saat mendengar perbedaan arti kata dalam bahasa daerah masing-masing.', q: 'Pilih LEBIH DARI SATU tindakan yang tepat untuk menjaga kerukunan!', options: ['Menggunakan Bahasa Indonesia sebagai bahasa persatuan saat berkomunikasi', 'Saling meminta maaf dan menjelaskan arti kata dengan ramah', 'Memperbesar pertengkaran dan memusuhi teman tersebut', 'Saling menghargai dan belajar mengenal kosakata daerah teman'], ans: [0, 1, 3], exp: 'Menggunakan Bahasa Indonesia, saling memaafkan, dan menghargai bahasa daerah menjaga kerukunan.' },
+
+            // BAGIAN C: URAIAN TERBIMBING (No. 26 - 30)
+            { no: 26, type: 'uraian', kisi: 'Kisi-Kisi No. 26 • Uraian', stimulus: '🏯 Perhatikan perbandingan bangunan: Keraton Kasepuhan (Kota Cirebon) vs Rumah Gadang (Minangkabau).', q: 'Jelaskan SATU perbedaan budaya/arsitektur yang terlihat antara Keraton Kasepuhan Cirebon dan Rumah Gadang Minangkabau!', modelAnswer: 'Keraton Kasepuhan Cirebon memiliki gerbang bata merah dan atap limasan bertingkat, sedangkan Rumah Gadang Minangkabau memiliki atap gonjong yang melengkung runcing seperti tanduk kerbau dan berbentuk rumah panggung dari kayu.', keywords: ['atap', 'gonjong', 'tanduk', 'bata', 'limasan', 'panggung', 'gerbang'] },
+            { no: 27, type: 'uraian', kisi: 'Kisi-Kisi No. 27 • Uraian', stimulus: '🥁 Festival Gong Sekaten rutin digelar di Keraton Kota Cirebon dan dihadiri banyak warga serta wisatawan.', q: 'Menurutmu, apa manfaat Festival Gong Sekaten dalam merawat budaya daerah? Berikan alasanmu!', modelAnswer: 'Manfaatnya adalah melestarikan tradisi dan kesenian khas Cirebon agar tidak punah, mengenalkan budaya kepada generasi muda, serta mempererat kerukunan warga.', keywords: ['lestari', 'punah', 'kenal', 'generasi', 'rukun', 'wisata', 'jaga', 'rawat'] },
+            { no: 28, type: 'uraian', kisi: 'Kisi-Kisi No. 28 • Uraian', stimulus: 'Dua cara menanggapi ejekan terhadap teman yang berbeda suku: (Cara A) Membalas mengejek dengan marah. (Cara B) Menegur dengan sopan dan mengingatkan agar saling menghargai.', q: 'Manakah cara yang lebih tepat? Jelaskan alasanmu!', modelAnswer: 'Cara B lebih tepat, karena menegur dengan sopan dapat menghentikan ejekan tanpa menimbulkan pertengkaran serta menjaga kerukunan antarteman.', keywords: ['cara b', 'sopan', 'rukun', 'tidak bertengkar', 'damai', 'menghargai'] },
+            { no: 29, type: 'uraian', kisi: 'Kisi-Kisi No. 29 • Uraian', stimulus: 'Budi (dari Cirebon) dan Rio (dari Papua) kesulitan memahami bahasa daerah masing-masing saat kerja kelompok, sehingga mereka sempat diam-diaman.', q: 'Bagaimana penilaianmu terhadap sikap mereka, dan apa saran perbaikan yang tepat?', modelAnswer: 'Sikap diam-diaman kurang tepat karena menghambat kerja sama. Saran perbaikannya adalah mereka sebaiknya menggunakan Bahasa Indonesia agar saling mengerti dan tetap bekerja sama dengan rukun.', keywords: ['bahasa indonesia', 'kerja sama', 'komunikasi', 'kurang tepat', 'rukun', 'bicara'] },
+            { no: 30, type: 'uraian', kisi: 'Kisi-Kisi No. 30 • Uraian', stimulus: 'Di lingkungan tempat tinggal kita, setiap warga memiliki kebiasaan, suku, dan agama yang berbeda-beda.', q: 'Jelaskan mengapa kita penting bersikap toleran terhadap warga yang memiliki kebiasaan berbeda!', modelAnswer: 'Sikap toleran sangat penting agar tercipta kehidupan yang rukun, damai, saling menghormati, menghindari perpecahan/pertengkaran, dan memperkuat persatuan bangsa.', keywords: ['rukun', 'damai', 'persatuan', 'harmonis', 'menghormati', 'konflik', 'pertengkaran'] }
+        ];
+
+        let activeQuestions = [];
+        let qIdx = 0;
+        let qScore = 0;
+        let qStreak = 0;
+        let qAnswered = false;
+
+        function startPSAS(mode) {
+            stopTTS();
+            playSound('click');
+            if (mode === 'all') activeQuestions = [...psasBank];
+            else activeQuestions = psasBank.filter(item => item.type === mode);
+
+            qIdx = 0;
+            qScore = 0;
+            qStreak = 0;
+
+            document.getElementById('quizMenuScreen').classList.add('hidden');
+            document.getElementById('quizResultScreen').classList.add('hidden');
+            document.getElementById('quizPlayScreen').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function backToQuizMenu() {
+            stopTTS();
+            playSound('click');
+            document.getElementById('quizPlayScreen').classList.add('hidden');
+            document.getElementById('quizResultScreen').classList.add('hidden');
+            document.getElementById('quizMenuScreen').classList.remove('hidden');
+        }
+
+        function renderQuestion() {
+            stopTTS();
+            qAnswered = false;
+            const q = activeQuestions[qIdx];
+
+            document.getElementById('quizCounter').textContent = `Soal ${qIdx + 1} / ${activeQuestions.length}`;
+            document.getElementById('quizKisiTag').textContent = q.kisi;
+            document.getElementById('quizTypeTag').textContent =
+                q.type === 'pg' ? 'Pilihan Ganda' : (q.type === 'pgk' ? 'Ceklis Ganda (>1 Jawaban)' : 'Uraian Terbimbing');
+
+            const stimBox = document.getElementById('quizStimulusBox');
+            if (q.stimulus) {
+                stimBox.textContent = q.stimulus;
+                stimBox.classList.remove('hidden');
+            } else {
+                stimBox.classList.add('hidden');
+            }
+
+            document.getElementById('quizQuestionText').textContent = `${q.no}. ${q.q}`;
+
+            const fb = document.getElementById('quizFeedbackBox');
+            fb.classList.add('hidden');
+            document.getElementById('quizNextBtn').classList.add('hidden');
+
+            const area = document.getElementById('quizOptionsArea');
+            if (q.type === 'pg') {
+                const letters = ['A', 'B', 'C', 'D'];
+                area.innerHTML = q.options.map((opt, idx) => `
+                    <button type="button" id="pgOpt-${idx}" onclick="submitPG(${idx})" class="btn-kid w-full text-left p-3.5 rounded-2xl border-2 border-slate-200 hover:border-blue-400 bg-slate-50 hover:bg-blue-50 font-bold text-xs sm:text-sm text-slate-700 flex items-start gap-3 transition">
+                        <span class="w-7 h-7 rounded-xl bg-white border border-slate-300 flex items-center justify-center font-display font-bold text-blue-700 shrink-0">${letters[idx]}</span>
+                        <span class="pt-0.5">${opt}</span>
+                    </button>
+                `).join('');
+            } else if (q.type === 'pgk') {
+                area.innerHTML = `
+                    <div class="space-y-2">
+                        ${q.options.map((opt, idx) => `
+                            <label id="pgkLabel-${idx}" class="flex items-start gap-3 p-3.5 rounded-2xl border-2 border-slate-200 hover:border-purple-400 bg-slate-50 cursor-pointer font-bold text-xs sm:text-sm text-slate-700 transition">
+                                <input type="checkbox" value="${idx}" class="pgk-check w-5 h-5 mt-0.5 accent-purple-600 rounded">
+                                <span>${opt}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                    <button type="button" id="pgkSubmitBtn" onclick="submitPGK()" class="btn-kid mt-2 bg-purple-600 hover:bg-purple-700 text-white font-display font-bold px-5 py-2.5 rounded-2xl text-sm">
+                        ✅ Periksa Jawaban Ceklis
+                    </button>
+                `;
+            } else {
+                area.innerHTML = `
+                    <textarea id="uraianInput" rows="3" placeholder="Tulis jawabanmu dengan bahasamu sendiri di sini..." class="w-full p-3.5 rounded-2xl border-2 border-slate-300 focus:border-emerald-500 outline-none font-bold text-xs sm:text-sm"></textarea>
+                    <button type="button" id="uraianSubmitBtn" onclick="submitUraian()" class="btn-kid bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold px-5 py-2.5 rounded-2xl text-sm">
+                        ✨ Periksa & Lihat Kunci Jawaban
+                    </button>
+                `;
+            }
+        }
+
+        function updateStreakUI(isCorrect) {
+            const badge = document.getElementById('quizStreakBadge');
+            if (isCorrect) {
+                qStreak++;
+                if (qStreak >= 2) {
+                    badge.textContent = `🔥 Kombo ${qStreak}x`;
+                    badge.classList.remove('hidden');
+                }
+            } else {
+                qStreak = 0;
+                badge.classList.add('hidden');
+            }
+        }
+
+        function submitPG(selectedIdx) {
+            if (qAnswered) return;
+            qAnswered = true;
+            const q = activeQuestions[qIdx];
+            const isCorrect = selectedIdx === q.ans;
+
+            const chosenBtn = document.getElementById('pgOpt-' + selectedIdx);
+            const rightBtn = document.getElementById('pgOpt-' + q.ans);
+
+            if (isCorrect) {
+                qScore++;
+                addStars(1);
+                playSound('correct');
+                chosenBtn.classList.replace('border-slate-200', 'border-emerald-500');
+                chosenBtn.classList.replace('bg-slate-50', 'bg-emerald-50');
+            } else {
+                playSound('wrong');
+                chosenBtn.classList.replace('border-slate-200', 'border-rose-500');
+                chosenBtn.classList.replace('bg-slate-50', 'bg-rose-50');
+                rightBtn.classList.replace('border-slate-200', 'border-emerald-500');
+                rightBtn.classList.replace('bg-slate-50', 'bg-emerald-50');
+            }
+            updateStreakUI(isCorrect);
+            showQuizFeedback(isCorrect, q.exp);
+        }
+
+        function submitPGK() {
+            if (qAnswered) return;
+            const checked = Array.from(document.querySelectorAll('.pgk-check:checked')).map(el => Number(el.value));
+            if (checked.length === 0) return;
+
+            qAnswered = true;
+            document.getElementById('pgkSubmitBtn').classList.add('hidden');
+            const q = activeQuestions[qIdx];
+            const isCorrect = checked.length === q.ans.length && q.ans.every(v => checked.includes(v));
+
+            q.ans.forEach(idx => {
+                const lbl = document.getElementById('pgkLabel-' + idx);
+                lbl.classList.add('border-emerald-500', 'bg-emerald-50');
+            });
+
+            if (isCorrect) {
+                qScore++;
+                addStars(2);
+                playSound('correct');
+            } else {
+                playSound('wrong');
+            }
+            updateStreakUI(isCorrect);
+            showQuizFeedback(isCorrect, q.exp);
+        }
+
+        function submitUraian() {
+            if (qAnswered) return;
+            const text = document.getElementById('uraianInput').value.trim();
+            if (text.length < 4) {
+                const fb = document.getElementById('quizFeedbackBox');
+                fb.className = 'rounded-2xl p-4 text-xs sm:text-sm font-bold border-2 bg-amber-50 border-amber-300 text-amber-800';
+                fb.textContent = '✏️ Tulis dulu jawaban singkatmu sebelum memeriksa ya!';
+                fb.classList.remove('hidden');
+                return;
+            }
+
+            qAnswered = true;
+            document.getElementById('uraianSubmitBtn').classList.add('hidden');
+            const q = activeQuestions[qIdx];
+            const lower = text.toLowerCase();
+            const matched = q.keywords.some(k => lower.includes(k));
+
+            if (matched) {
+                qScore++;
+                addStars(2);
+                playSound('correct');
+                updateStreakUI(true);
+                showQuizFeedback(true, `Bagus! Jawabanmu sudah memuat inti yang tepat. Referensi kunci jawaban: "${q.modelAnswer}"`);
+            } else {
+                playSound('click');
+                updateStreakUI(false);
+                showQuizFeedback(false, `Terima kasih sudah mencoba! Bandingkan jawabanmu dengan kunci jawaban berikut: "${q.modelAnswer}"`);
+            }
+        }
+
+        function showQuizFeedback(isCorrect, msg) {
+            const fb = document.getElementById('quizFeedbackBox');
+            fb.classList.remove('hidden');
+            if (isCorrect) {
+                fb.className = 'rounded-2xl p-4 text-xs sm:text-sm font-bold border-2 bg-emerald-50 border-emerald-300 text-emerald-800';
+                fb.textContent = '✅ Benar! ' + msg;
+            } else {
+                fb.className = 'rounded-2xl p-4 text-xs sm:text-sm font-bold border-2 bg-rose-50 border-rose-300 text-rose-800';
+                fb.textContent = '💡 Pembahasan: ' + msg;
+            }
+            const nextBtn = document.getElementById('quizNextBtn');
+            nextBtn.textContent = (qIdx + 1 < activeQuestions.length) ? 'Soal Berikutnya →' : '🏆 Lihat Hasil & Sertifikat';
+            nextBtn.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            qIdx++;
+            if (qIdx < activeQuestions.length) {
+                renderQuestion();
+            } else {
+                finishPSAS();
+            }
+        }
+
+        function finishPSAS() {
+            stopTTS();
+            document.getElementById('quizPlayScreen').classList.add('hidden');
+            document.getElementById('quizResultScreen').classList.remove('hidden');
+
+            const finalScore = Math.round((qScore / activeQuestions.length) * 100);
+            document.getElementById('certScore').textContent = finalScore;
+            document.getElementById('certCorrect').textContent = `${qScore} / ${activeQuestions.length}`;
+
+            const msgEl = document.getElementById('certMessage');
+            if (finalScore >= 85) {
+                msgEl.textContent = 'Luar biasa! Kamu sudah sangat siap menghadapi PSAS Pendidikan Pancasila Kelas IV!';
+                playSound('win');
+                launchConfetti();
+            } else if (finalScore >= 65) {
+                msgEl.textContent = 'Bagus sekali! Terus pelajari materi Bab 1–3 agar nilaimu makin sempurna!';
+                playSound('correct');
+            } else {
+                msgEl.textContent = 'Semangat belajar! Yuk baca lagi Bab 1, Bab 2, dan Bab 3 lalu coba lagi ya!';
+                playSound('click');
+            }
+        }
+
+        // ==================== 8. INISIALISASI SAAT HALAMAN DIMUAT ====================
+        window.onload = function () {
+            renderAdatCards();
+            renderSortCard();
+            renderScenarios();
+            switchTab('beranda');
+        };
+    </script>
+</body>
+</html>
